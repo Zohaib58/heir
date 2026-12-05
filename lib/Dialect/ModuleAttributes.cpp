@@ -160,10 +160,16 @@ bool moduleIsCheddar(Operation* moduleOp) {
          nullptr;
 }
 
+bool moduleIsJaxiteWord(Operation* moduleOp) {
+  return moduleOp->getAttrOfType<mlir::UnitAttr>(kJaxiteWordBackendAttrName) !=
+         nullptr;
+}
+
 void moduleClearBackend(Operation* moduleOp) {
   moduleOp->removeAttr(kOpenfheBackendAttrName);
   moduleOp->removeAttr(kLattigoBackendAttrName);
   moduleOp->removeAttr(kCheddarBackendAttrName);
+  moduleOp->removeAttr(kJaxiteWordBackendAttrName);
 }
 
 void moduleSetOpenfhe(Operation* moduleOp) {
@@ -181,6 +187,12 @@ void moduleSetLattigo(Operation* moduleOp) {
 void moduleSetCheddar(Operation* moduleOp) {
   moduleClearBackend(moduleOp);
   moduleOp->setAttr(kCheddarBackendAttrName,
+                    mlir::UnitAttr::get(moduleOp->getContext()));
+}
+
+void moduleSetJaxiteWord(Operation* moduleOp) {
+  moduleClearBackend(moduleOp);
+  moduleOp->setAttr(kJaxiteWordBackendAttrName,
                     mlir::UnitAttr::get(moduleOp->getContext()));
 }
 

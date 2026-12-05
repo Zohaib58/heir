@@ -20,7 +20,7 @@
 
 // IR: func.func @outline_first_region
 // IR: [[REGION:%.+]] = jaxiteword.compiled_region
-// IR-SAME: regionId = 0 : i64
+// IR-SAME: <regionId = 0>
 // IR: jaxiteword.mul_plain
 // IR: jaxiteword.rot
 // IR: jaxiteword.add
@@ -42,19 +42,27 @@
 // PY: _prepare_compiled_output_template(
 // PY-SAME: _compiled_scale_mul(
 // PY-SAME: "_ckks_nsd"
+// PY: _compiled_region_functions[_region_0_cache_key] = _compiled_region_0_raw
 // PY: raise _CompiledPlanPrepared(
 // PY: _output_templates[0]._clone_with_payload(
-// PY: def outline_first_region__prepare_compiled(ctx, preprocessed_args, input_specs, device=None):
-// PY: return _CompiledExecutionPlan(ctx, _execute, _regions, _input_specs,
-// PY-SAME: raw_input_path=(0,), raw_output_kind="scalar"
+// PY: def outline_first_region__prepare_compiled(ctx, preprocessed_args, input_specs, device=None, devices=None, global_batch=None):
+// PY: _plan = _CompiledExecutionPlan(ctx, _execute, _regions, _input_specs,
+// PY-SAME: raw_input_path=(0,), raw_output_kind="scalar", raw_functions=(_compiled_region_functions[_prepared_key],)
+// PY-NEXT: if devices is None and global_batch is None:
+// PY-NEXT: return _plan
+// PY-NEXT: return _DataParallelPlan(_plan, devices, global_batch)
 // PY: def outline_first_region__execute_compiled(plan, encrypted_args):
+// PY-NEXT: if not isinstance(plan, (_CompiledExecutionPlan, _DataParallelPlan)):
+// PY: def outline_first_region__execute_compiled_batch(plan, batch_args):
+// PY-NEXT: if isinstance(plan, _DataParallelPlan):
+// PY-NEXT: return plan.execute_batch(batch_args)
 // PY: ._level_reduce_array(
 func.func @outline_first_region(
     %ctx: !jaxiteword.crypto_context<>, %ct: !ct_L1, %pt: !pt,
     %bias: !pt, %ek: !jaxiteword.eval_key<>) -> !ct_L0 {
   %unused = func.call @unused_pure_helper() : () -> i32
   %mul = jaxiteword.mul_plain %ctx, %ct, %pt : (!jaxiteword.crypto_context<>, !ct_L1, !pt) -> !ct_L1
-  %rot = jaxiteword.rot %ctx, %mul, %ek {index = 1 : i64} : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
+  %rot = jaxiteword.rot %ctx, %mul, %ek <index = 1> : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
   %add = jaxiteword.add %ctx, %mul, %rot : (!jaxiteword.crypto_context<>, !ct_L1, !ct_L1) -> !ct_L1
   %biased = jaxiteword.add_plain %ctx, %add, %bias : (!jaxiteword.crypto_context<>, !ct_L1, !pt) -> !ct_L1
   %scaled = jaxiteword.mod_reduce %ctx, %biased : (!jaxiteword.crypto_context<>, !ct_L1) -> !ct_L0

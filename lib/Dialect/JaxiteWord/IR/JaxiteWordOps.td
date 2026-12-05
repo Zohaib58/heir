@@ -170,7 +170,7 @@ def CompiledRegionOp : JaxiteWord_Op<"compiled_region", [Pure, SingleBlock]> {
   let results = (outs Variadic<AnyType>:$outputs);
   let regions = (region AnyRegion:$body);
   let assemblyFormat = [{
-    $inputs attr-dict `:` functional-type($inputs, $outputs) $body
+    $inputs prop-dict attr-dict `:` functional-type($inputs, $outputs) $body
   }];
   let hasVerifier = 1;
 }

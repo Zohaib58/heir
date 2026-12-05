@@ -23,14 +23,14 @@
 
 module attributes {ckks.schemeParam = #ckks.scheme_param<logN = 13, Q = [36028797018652673, 35184372121601], P = [1152921504606994433], logDefaultScale = 45>, scheme.ckks} {
   func.func private @rotate_helper(%arg0: !jaxiteword.crypto_context<>, %arg1: !jaxiteword.eval_key<>, %arg2: !ct_L1) -> !ct_L1 {
-    %ct = jaxiteword.rot %arg0, %arg2, %arg1 {index = 16 : i64} : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
+    %ct = jaxiteword.rot %arg0, %arg2, %arg1 <index = 16> : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
     return %ct : !ct_L1
   }
 
   func.func @simple_mul(%arg0: !jaxiteword.crypto_context<>, %arg1: !jaxiteword.eval_key<>, %arg2: !ct_L1, %arg3: !ct_L1) -> !ct_L0 {
     %helper = func.call @rotate_helper(%arg0, %arg1, %arg2) : (!jaxiteword.crypto_context<>, !jaxiteword.eval_key<>, !ct_L1) -> !ct_L1
-    %same_level = jaxiteword.rot %arg0, %helper, %arg1 {index = 4 : i64} : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
-    %duplicate = jaxiteword.rot %arg0, %same_level, %arg1 {index = 4 : i64} : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
+    %same_level = jaxiteword.rot %arg0, %helper, %arg1 <index = 4> : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
+    %duplicate = jaxiteword.rot %arg0, %same_level, %arg1 <index = 4> : (!jaxiteword.crypto_context<>, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1
     %ct = jaxiteword.mul %arg0, %duplicate, %arg3, %arg1 : (!jaxiteword.crypto_context<>, !ct_L1, !ct_L1, !jaxiteword.eval_key<>) -> !ct_L1_D3
     %ct_1 = jaxiteword.relin %arg0, %ct, %arg1 : (!jaxiteword.crypto_context<>, !ct_L1_D3, !jaxiteword.eval_key<>) -> !ct_L1_1
     %ct_2 = jaxiteword.mod_reduce %arg0, %ct_1 : (!jaxiteword.crypto_context<>, !ct_L1_1) -> !ct_L0
@@ -54,12 +54,12 @@ module attributes {ckks.schemeParam = #ckks.scheme_param<logN = 13, Q = [3602879
 // CHECK-SAME: !jaxiteword.private_key
 // CHECK-SAME: !jaxiteword.eval_key
 // CHECK: jaxiteword.program_initialization
-// CHECK-SAME: rotationLevelOffsets = array<i64: 0, 0, 1, 1>
-// CHECK-SAME: rotationRequirementIndices = array<i64: 4, 16, 4, 8>
-// CHECK-SAME: totalRotationIndices = array<i64: 4, 8, 16>
+// CHECK-SAME: totalRotationIndices = [4, 8, 16]
+// CHECK-SAME: rotationRequirementIndices = [4, 16, 4, 8]
+// CHECK-SAME: rotationLevelOffsets = [0, 0, 1, 1]
 
 // CD2: jaxiteword.gen_params
 // CD2-SAME: compositeDegree = 2
 // CD2: jaxiteword.program_initialization
-// CD2-SAME: rotationLevelOffsets = array<i64: 0, 0, 1, 1>
-// CD2-SAME: rotationRequirementIndices = array<i64: 4, 16, 4, 8>
+// CD2-SAME: rotationRequirementIndices = [4, 16, 4, 8]
+// CD2-SAME: rotationLevelOffsets = [0, 0, 1, 1]

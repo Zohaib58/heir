@@ -21,6 +21,7 @@ def AnnotateModule : Pass<"annotate-module"> {
       - `openfhe`
       - `lattigo`
       - `cheddar`
+      - `jaxiteword`
 
     (* example filepath=tests/Transforms/annotate_module/pass.mlir *)
   }];

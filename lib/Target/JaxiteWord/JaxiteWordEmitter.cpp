@@ -15,6 +15,7 @@
 #include "lib/Dialect/LWE/IR/LWEAttributes.h"
 #include "lib/Dialect/LWE/IR/LWEDialect.h"
 #include "lib/Dialect/LWE/IR/LWETypes.h"
+#include "lib/Dialect/ModuleAttributes.h"
 #include "lib/Target/JaxiteWord/JaxiteWordTemplates.h"
 #include "lib/Utils/TargetUtils.h"
 #include "llvm/include/llvm/ADT/DenseMap.h"              // from @llvm-project
@@ -84,6 +85,32 @@ static std::string getCrossLevelExpr(Value ct, StringRef ctxName, Operation* op,
   auto ctType = cast<lwe::LWECiphertextType>(ct.getType());
   int current = ctType.getModulusChain().getCurrent();
   return getCrossLevelExpr(current, ctxName, op, extraOffset);
+}
+
+// Print a floating-point constant with enough significant digits to
+// round-trip exactly (9 for f32, 17 for f64). raw_ostream's operator<<(double)
+// only prints 7 significant digits, which silently perturbs model weights.
+// Exponent notation keeps every value a Python float literal.
+static void printFloatLiteral(raw_ostream& os, const APFloat& value) {
+  bool isF32 = &value.getSemantics() == &APFloat::IEEEsingle();
+  os << llvm::format(isF32 ? "%.8e" : "%.16e", value.convertToDouble());
+}
+
+// The numpy dtype for a tensor element type. CKKS decoding yields float64
+// values, so client decrypt functions keep float tensors at float64: storing
+// the decoded result in a float32 buffer would round every output to float32
+// whatever the model's precision.
+static std::string getNumpyDtype(Operation* op, Type elemType) {
+  if (elemType.isF32()) {
+    auto func = op->getParentOfType<func::FuncOp>();
+    if (func && hasInterfaceRole(func, kClientDecRole)) return "np.float64";
+    return "np.float32";
+  }
+  if (elemType.isF64()) return "np.float64";
+  if (elemType.isInteger(16)) return "np.int16";
+  if (elemType.isInteger(32)) return "np.int32";
+  if (elemType.isInteger(64)) return "np.int64";
+  return "";
 }
 
 static FailureOr<std::string> getConstantAsString(Value value) {
@@ -307,8 +334,15 @@ LogicalResult JaxiteWordEmitter::printOperation(func::FuncOp funcOp) {
 
     os << "def " << funcOp.getName()
        << "__prepare_compiled(ctx, preprocessed_args, input_specs, "
-          "device=None):\n";
+          "device=None, devices=None, global_batch=None):\n";
     os.indent();
+    if (!directDispatch) {
+      os << "if devices is not None or global_batch is not None:\n";
+      os.indent();
+      os << "raise ValueError(\"multi-device execution requires one directly "
+            "dispatched compiled region\")\n";
+      os.unindent();
+    }
     os << "_preprocessed_args = tuple(preprocessed_args)\n";
     os << "_input_specs = tuple(input_specs)\n";
     os << "if len(_input_specs) != " << ciphertextArguments.size() << ":\n";
@@ -362,8 +396,8 @@ LogicalResult JaxiteWordEmitter::printOperation(func::FuncOp funcOp) {
             "_compiled_region_cache if key[0] == \""
          << funcOp.getName() << "\" and key[2] == id(ctx))\n";
     }
-    os << "return _CompiledExecutionPlan(ctx, _execute, _regions, "
-          "_input_specs, (";
+    os << (directDispatch ? "_plan = " : "return ")
+       << "_CompiledExecutionPlan(ctx, _execute, _regions, _input_specs, (";
     for (unsigned index : ciphertextArguments) {
       auto type = cast<lwe::LWECiphertextType>(
           getElementTypeOrSelf(funcOp.getArgument(index).getType()));
@@ -375,19 +409,43 @@ LogicalResult JaxiteWordEmitter::printOperation(func::FuncOp funcOp) {
     if (directDispatch) {
       os << ", raw_input_path=(0," << (inputIsList ? " 0," : "")
          << "), raw_output_kind=\""
-         << (outputIsList ? "singleton_list" : "scalar") << "\"";
+         << (outputIsList ? "singleton_list" : "scalar") << "\""
+         << ", raw_functions=(_compiled_region_functions[_prepared_key],)";
     }
     os << ")\n";
+    if (directDispatch) {
+      os << "if devices is None and global_batch is None:\n";
+      os.indent();
+      os << "return _plan\n";
+      os.unindent();
+      os << "return _DataParallelPlan(_plan, devices, global_batch)\n";
+    }
     os.unindent();
     os << "\n";
     os << "def " << funcOp.getName()
        << "__execute_compiled(plan, encrypted_args):\n";
     os.indent();
-    os << "if not isinstance(plan, _CompiledExecutionPlan):\n";
+    os << "if not isinstance(plan, (_CompiledExecutionPlan, "
+          "_DataParallelPlan)):\n";
     os.indent();
     os << "raise TypeError(\"expected a prepared compiled execution plan\")\n";
     os.unindent();
     os << "return plan.execute(encrypted_args)\n";
+    os.unindent();
+    os << "\n";
+    os << "def " << funcOp.getName()
+       << "__execute_compiled_batch(plan, batch_args):\n";
+    os.indent();
+    os << "if isinstance(plan, _DataParallelPlan):\n";
+    os.indent();
+    os << "return plan.execute_batch(batch_args)\n";
+    os.unindent();
+    os << "if not isinstance(plan, _CompiledExecutionPlan):\n";
+    os.indent();
+    os << "raise TypeError(\"expected a prepared compiled execution plan\")\n";
+    os.unindent();
+    os << "return [plan.execute(encrypted_args) for encrypted_args in "
+          "batch_args]\n";
     os.unindent();
     os << "\n";
   }
@@ -1220,6 +1278,8 @@ LogicalResult JaxiteWordEmitter::printOperation(CompiledRegionOp op) {
   }
   if (op.getOutputs().size() == 1) os << ",";
   os << "))\n";
+  os << "_compiled_region_functions[" << cacheKey << "] = " << functionName
+     << "\n";
   os.unindent();
   os << "_region_" << regionId << "_compiled, _region_" << regionId
      << "_static_args, _region_" << regionId
@@ -1367,15 +1427,8 @@ LogicalResult JaxiteWordEmitter::printOperation(tensor::EmptyOp op) {
   }
   os << ",)";
 
-  if (elemType.isF32()) {
-    os << ", dtype=np.float32";
-  } else if (elemType.isF64()) {
-    os << ", dtype=np.float64";
-  } else if (elemType.isInteger(32)) {
-    os << ", dtype=np.int32";
-  } else if (elemType.isInteger(64)) {
-    os << ", dtype=np.int64";
-  }
+  std::string dtype = getNumpyDtype(op, elemType);
+  if (!dtype.empty()) os << ", dtype=" << dtype;
   os << ")\n";
   return success();
 }
@@ -1603,22 +1656,17 @@ LogicalResult JaxiteWordEmitter::printOperation(arith::ConstantOp op) {
   if (auto intAttr = dyn_cast<IntegerAttr>(valueAttr)) {
     os << varName << " = " << intAttr.getInt() << "\n";
   } else if (auto floatAttr = dyn_cast<FloatAttr>(valueAttr)) {
-    os << varName << " = " << floatAttr.getValueAsDouble() << "\n";
+    os << varName << " = ";
+    printFloatLiteral(os, floatAttr.getValue());
+    os << "\n";
   } else if (auto denseAttr = dyn_cast<DenseElementsAttr>(valueAttr)) {
     auto shapedType = denseAttr.getType();
     auto shape = shapedType.getShape();
     Type elemType = shapedType.getElementType();
 
     if (denseAttr.isSplat()) {
-      std::string dtype = "np.float32";
-      if (elemType.isF64())
-        dtype = "np.float64";
-      else if (elemType.isInteger(16))
-        dtype = "np.int16";
-      else if (elemType.isInteger(32))
-        dtype = "np.int32";
-      else if (elemType.isInteger(64))
-        dtype = "np.int64";
+      std::string dtype = getNumpyDtype(op, elemType);
+      if (dtype.empty()) dtype = "np.float32";
 
       os << varName << " = np.full((";
       for (size_t i = 0; i < shape.size(); ++i) {
@@ -1628,7 +1676,7 @@ LogicalResult JaxiteWordEmitter::printOperation(arith::ConstantOp op) {
       os << ",), ";
 
       if (elemType.isF32() || elemType.isF64()) {
-        os << denseAttr.getSplatValue<APFloat>().convertToDouble();
+        printFloatLiteral(os, denseAttr.getSplatValue<APFloat>());
       } else if (elemType.isInteger(16) || elemType.isInteger(32) ||
                  elemType.isInteger(64)) {
         os << denseAttr.getSplatValue<APInt>().getSExtValue();
@@ -1644,7 +1692,7 @@ LogicalResult JaxiteWordEmitter::printOperation(arith::ConstantOp op) {
         for (auto val : denseAttr.getValues<APFloat>()) {
           if (!first) os << ", ";
           first = false;
-          os << val.convertToDouble();
+          printFloatLiteral(os, val);
         }
       } else if (elemType.isInteger(16) || elemType.isInteger(32) ||
                  elemType.isInteger(64)) {
@@ -1656,15 +1704,8 @@ LogicalResult JaxiteWordEmitter::printOperation(arith::ConstantOp op) {
       }
 
       os << "]";
-      std::string dtype = "np.float32";
-      if (elemType.isF64())
-        dtype = "np.float64";
-      else if (elemType.isInteger(16))
-        dtype = "np.int16";
-      else if (elemType.isInteger(32))
-        dtype = "np.int32";
-      else if (elemType.isInteger(64))
-        dtype = "np.int64";
+      std::string dtype = getNumpyDtype(op, elemType);
+      if (dtype.empty()) dtype = "np.float32";
       os << ", dtype=" << dtype << ")";
 
       if (shape.size() > 1) {

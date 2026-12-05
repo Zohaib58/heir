@@ -8,11 +8,13 @@ namespace mlir {
 namespace heir {
 
 #include "lib/Target/Cheddar/cheddar_backend_config.cpp.inc"
+#include "lib/Target/JaxiteWord/jaxiteword_backend_config.cpp.inc"
 #include "lib/Target/Lattigo/lattigo_backend_config.cpp.inc"
 #include "lib/Target/OpenFhePke/openfhe_backend_config.cpp.inc"
 
 void registerAllBackends() {
   registerTargetCheddar();
+  registerTargetJaxiteWord();
   registerTargetLattigo();
   registerTargetOpenFHE();
 }

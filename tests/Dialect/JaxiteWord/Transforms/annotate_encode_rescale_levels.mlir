@@ -22,7 +22,7 @@
 module {
   func.func @annotates_jaxiteword_encode(%ctx: !jaxiteword.crypto_context<>, %input: tensor<1024xi16>, %ct: !ct_L1) -> !ct_L0 {
     // CHECK: jaxiteword.encode
-    // CHECK-SAME: rescaleLevel = 1 : i64
+    // CHECK-SAME: <rescaleLevel = 1>
     %pt = jaxiteword.encode %ctx, %input : (!jaxiteword.crypto_context<>, tensor<1024xi16>) -> !pt
     %mul = jaxiteword.mul_plain %ctx, %ct, %pt : (!jaxiteword.crypto_context<>, !ct_L1, !pt) -> !ct_L1
     %out = jaxiteword.mod_reduce %ctx, %mul : (!jaxiteword.crypto_context<>, !ct_L1) -> !ct_L0
@@ -41,7 +41,7 @@ module {
   func.func @stores_encoded_plaintext(%ctx: !jaxiteword.crypto_context<>, %input: tensor<1024xi16>, %storage: !storage) {
     // CHECK: func.func @stores_encoded_plaintext
     // CHECK: jaxiteword.encode
-    // CHECK-SAME: rescaleLevel = 1 : i64
+    // CHECK-SAME: <rescaleLevel = 1>
     %pt = jaxiteword.encode %ctx, %input : (!jaxiteword.crypto_context<>, tensor<1024xi16>) -> !pt
     preprocessing.store %pt, %storage[] site 7 <!pt> : !pt, !storage
     return

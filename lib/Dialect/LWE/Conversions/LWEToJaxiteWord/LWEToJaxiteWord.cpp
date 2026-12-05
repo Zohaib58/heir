@@ -259,10 +259,16 @@ struct ConvertEncodeOp : public OpConversionPattern<lwe::RLWEEncodeOp> {
     FailureOr<Value> ctx = getContextualCryptoContextForJaxiteWord(op);
     if (failed(ctx)) return failure();
 
+    // lwe.rlwe_encode's level is the ciphertext level the plaintext is used
+    // at, which upstream now sets on every encode (including add_plain
+    // operands and encrypted inputs). rescaleLevel instead selects encoding at
+    // the rescale divisor's scale, which is only correct for plaintexts
+    // consumed by mul_plain followed by a rescale; those are annotated by
+    // --jaxiteword-annotate-encode-rescale-levels.
     auto newOp = jaxiteword::EncodeOp::create(
         rewriter, op.getLoc(),
         this->getTypeConverter()->convertType(op.getOutput().getType()),
-        ctx.value(), adaptor.getInput(), op.getLevelAttr());
+        ctx.value(), adaptor.getInput(), /*rescaleLevel=*/IntegerAttr());
     rewriter.replaceOp(op, newOp.getResult());
     return success();
   }

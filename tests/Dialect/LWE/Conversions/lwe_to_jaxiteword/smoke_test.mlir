@@ -56,8 +56,11 @@ module {
   // CHECK: @test_encode_encrypt
   // CHECK-SAME: (%{{[^:]*}}: !jaxiteword.crypto_context<>, %{{[^:]*}}: !jaxiteword.eval_key<>
   func.func @test_encode_encrypt(%input: tensor<1024xi16>, %pk: !pkey_L1_) -> !ct_L1_ {
+    // The encode level is not a rescale level: only
+    // --jaxiteword-annotate-encode-rescale-levels sets rescaleLevel, on
+    // plaintexts consumed by a multiplication followed by a rescale.
     // CHECK: jaxiteword.encode
-    // CHECK-SAME: rescaleLevel = 1 : i64
+    // CHECK-NOT: rescaleLevel
     %pt = lwe.rlwe_encode %input <encoding = #full_crt_packing_encoding, level = 1, ring = #ring_Z65537_i64_1_x1024_> : tensor<1024xi16> -> !pt_
     // CHECK: jaxiteword.encrypt
     %ct = lwe.rlwe_encrypt %pt, %pk : (!pt_, !pkey_L1_) -> !ct_L1_

@@ -34,6 +34,9 @@ def _rescale_divisor(ctx, level):
   return result
 
 _compiled_region_cache = {}
+# Traceable raw function of each compiled region, keyed like the cache. A
+# data-parallel plan recompiles it for a device mesh.
+_compiled_region_functions = {}
 _compiled_prepare_only = False
 
 class _CompiledPlanPrepared(Exception):
@@ -43,16 +46,18 @@ class _CompiledExecutionPlan:
   """Prepared entry execution specialized to validated ciphertext metadata."""
 
   def __init__(self, ctx, execute, regions, input_specs, input_levels,
-               raw_input_path=None, raw_output_kind=None):
+               raw_input_path=None, raw_output_kind=None, raw_functions=None):
     self._context = ctx
     self._context_id = id(ctx)
     self._execute = execute
     self.regions = tuple(regions)
     self._input_levels = tuple(input_levels)
     self._parameter_cache = ctx._param_cache
-    self._input_metadata = self._fingerprint_inputs(tuple(input_specs))
+    self._input_specs = tuple(input_specs)
+    self._input_metadata = self._fingerprint_inputs(self._input_specs)
     self._raw_input_path = raw_input_path
     self._raw_output_kind = raw_output_kind
+    self._raw_functions = tuple(raw_functions or ())
 
   def _fingerprint_inputs(self, encrypted_args):
     if len(encrypted_args) != len(self._input_levels):
@@ -78,8 +83,8 @@ class _CompiledExecutionPlan:
     encrypted_args = self._validate_inputs(encrypted_args)
     if self._raw_input_path is None:
       return self._execute(encrypted_args)
-    output, = self.wrap_raw(self._execute_raw_validated(encrypted_args))
-    return [output] if self._raw_output_kind == "singleton_list" else output
+    return self._format_output(
+        self.wrap_raw(self._execute_raw_validated(encrypted_args)))
 
   def execute_reference(self, encrypted_args):
     """Run generated orchestration for controlled correctness comparisons."""
@@ -89,15 +94,22 @@ class _CompiledExecutionPlan:
     encrypted_args = self._validate_inputs(encrypted_args)
     return self._execute_raw_validated(encrypted_args)
 
+  def _raw_input(self, encrypted_args):
+    ciphertext = encrypted_args
+    for index in self._raw_input_path:
+      ciphertext = ciphertext[index]
+    return ciphertext
+
+  def _format_output(self, wrapped_outputs):
+    output, = wrapped_outputs
+    return [output] if self._raw_output_kind == "singleton_list" else output
+
   def _execute_raw_validated(self, encrypted_args):
     if len(self.regions) != 1:
       raise ValueError("raw dispatch requires exactly one compiled region")
     compiled, static_args, _ = self.regions[0]
     if self._raw_input_path is not None:
-      ciphertext = encrypted_args
-      for index in self._raw_input_path:
-        ciphertext = ciphertext[index]
-      return compiled(ciphertext.polynomial, static_args)
+      return compiled(self._raw_input(encrypted_args).polynomial, static_args)
     payloads = []
     def collect(value):
       if hasattr(value, "polynomial"):
@@ -117,6 +129,157 @@ class _CompiledExecutionPlan:
     return tuple(
         template._clone_with_payload(payload)
         for template, payload in zip(templates, raw_outputs, strict=True))
+
+def _compiled_shard_map():
+  try:
+    from jax import shard_map
+  except ImportError:
+    from jax.experimental.shard_map import shard_map
+  import inspect
+  parameters = inspect.signature(shard_map).parameters
+  # The per-device program has no collectives, so replication checking adds
+  # nothing and can reject CROSS primitives that lack replication rules.
+  options = {name: False for name in ("check_vma", "check_rep")
+             if name in parameters}
+  return shard_map, options
+
+def _compiled_device_prefix(batch, devices):
+  """Widest prefix of devices whose size divides batch (CROSS's placement rule).
+
+  Every device then holds the same number of ciphertexts, and a batch with no
+  wider equal split, such as a prime one, runs on the first device.
+  """
+  for count in range(min(batch, len(devices)), 1, -1):
+    if batch % count == 0:
+      return devices[:count]
+  return devices[:1]
+
+class _DataParallelPlan:
+  """Evaluates a prepared plan on several devices, global_batch inputs per call.
+
+  A batch of B ciphertexts runs on the widest prefix of the available devices
+  whose size D divides B, so each device evaluates B / D ciphertexts; nothing
+  is padded. Every participating device holds a replica of the plan's keys and
+  plaintexts and runs the same per-ciphertext program, so devices do not
+  communicate. Outputs are gathered on the device of the prepared input.
+  """
+
+  def __init__(self, plan, devices=None, global_batch=None):
+    if (plan._raw_input_path is None or len(plan.regions) != 1 or
+        len(plan._raw_functions) != 1):
+      raise ValueError(
+          "data-parallel execution requires one directly dispatched compiled region")
+    devices = tuple(jax.local_devices() if devices is None else devices)
+    if not devices:
+      raise ValueError("data-parallel execution requires at least one device")
+    if len(set(devices)) != len(devices):
+      raise ValueError("data-parallel devices must be distinct")
+    if global_batch is None:
+      global_batch = len(devices)
+    self.plan = plan
+    self.available_devices = devices
+    self.global_batch = self._check_batch(global_batch)
+    spec = plan._raw_input(plan._input_specs).polynomial
+    if spec.shape[0] != 1:
+      raise ValueError("data-parallel execution requires batch-1 ciphertexts")
+    self._spec = spec
+    self._home_device = _compiled_array_device(spec)
+    self._replicas = {}
+    self._placements = {}
+    self._placement(self.global_batch)
+
+  @staticmethod
+  def _check_batch(batch):
+    if isinstance(batch, bool) or int(batch) != batch or batch < 1:
+      raise ValueError("batch size must be a positive integer")
+    return int(batch)
+
+  @property
+  def devices(self):
+    """Devices a call with global_batch inputs runs on."""
+    return self._placement(self.global_batch)[0]
+
+  @property
+  def device_count(self):
+    return len(self.devices)
+
+  @property
+  def local_batch(self):
+    return self.global_batch // self.device_count
+
+  def _placement(self, batch):
+    """Compiles (once) the program for batch inputs on its device prefix."""
+    if batch in self._placements:
+      return self._placements[batch]
+    devices = _compiled_device_prefix(batch, self.available_devices)
+    local_batch = batch // len(devices)
+    mesh = jax.sharding.Mesh(np.array(devices, dtype=object), ("batch",))
+    partition = jax.sharding.PartitionSpec
+    sharding = jax.sharding.NamedSharding(mesh, partition("batch"))
+    if len(devices) not in self._replicas:
+      _, static_args, _ = self.plan.regions[0]
+      self._replicas[len(devices)] = jax.device_put(
+          static_args, jax.sharding.NamedSharding(mesh, partition()))
+    static_args = self._replicas[len(devices)]
+    raw = self.plan._raw_functions[0]
+
+    def evaluate_local(payload, static):
+      # This device's ciphertexts: (local_batch, elements, rows, columns, limbs).
+      if local_batch == 1:
+        return raw(payload, static)
+      # One ciphertext at a time, each with the single-ciphertext program.
+      # vmap batches the wide plaintext multiply-accumulate fusions poorly on
+      # TPU (about 2x slower per ciphertext at a local batch of 4).
+      outputs = jax.lax.map(lambda one: raw(one[None], static), payload)
+      return tuple(output.reshape((local_batch,) + output.shape[2:])
+                   for output in outputs)
+
+    shard_map, options = _compiled_shard_map()
+    function = jax.jit(shard_map(
+        evaluate_local, mesh=mesh, in_specs=(partition("batch"), partition()),
+        out_specs=partition("batch"), **options))
+    example = jax.ShapeDtypeStruct(
+        (batch,) + tuple(self._spec.shape[1:]), self._spec.dtype, sharding=sharding)
+    compiled = function.lower(example, static_args).compile()
+    self._placements[batch] = (devices, sharding, compiled, static_args)
+    return self._placements[batch]
+
+  def execute(self, encrypted_args):
+    """Evaluates one input on the prepared single-device plan."""
+    return self.plan.execute(encrypted_args)
+
+  def stack_inputs(self, batch_args):
+    """Validates the inputs; returns one payload sharded over their devices."""
+    batch_args = [self.plan._validate_inputs(args) for args in batch_args]
+    if not batch_args:
+      raise ValueError("expected at least one input")
+    _, sharding, _, _ = self._placement(len(batch_args))
+    payloads = [self.plan._raw_input(args).polynomial for args in batch_args]
+    return jax.device_put(jnp.concatenate(payloads, axis=0), sharding)
+
+  def execute_raw_batch(self, stacked_payload):
+    _, _, compiled, static_args = self._placement(
+        self._check_batch(stacked_payload.shape[0]))
+    return compiled(stacked_payload, static_args)
+
+  def unstack_outputs(self, raw_outputs):
+    gathered = tuple(jax.device_put(output, self._home_device)
+                     for output in raw_outputs)
+    return [self.plan._format_output(self.plan.wrap_raw(
+                tuple(output[index:index + 1] for output in gathered)))
+            for index in range(gathered[0].shape[0])]
+
+  def execute_batch(self, batch_args):
+    """Evaluates inputs in order, global_batch per call.
+
+    A final call with fewer inputs runs on its own evenly dividing devices.
+    """
+    batch_args = list(batch_args)
+    results = []
+    for start in range(0, len(batch_args), self.global_batch):
+      results.extend(self.unstack_outputs(self.execute_raw_batch(
+          self.stack_inputs(batch_args[start:start + self.global_batch]))))
+    return results
 
 def _synchronize_compiled_value(value):
   if hasattr(value, "block_until_ready"):

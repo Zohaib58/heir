@@ -15,7 +15,7 @@
     "output_shape": [
       10
     ],
-    "trained_weight_source": "~/CROSS_dev/demos/maple_data/lenet_*.bin",
+    "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
     "seed": 42,
     "correctness": {
       "abs_tol": 0.15,

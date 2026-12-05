@@ -118,11 +118,17 @@ There is an exact identity:
 where C(b) is device time per image at b images per chip. Both factors are
 measured.
 
-| Strategy     | C(8)/C(1) | Host factor |     S(8) |
-| ------------ | --------: | ----------: | -------: |
-| HEIR vmap    | 0.92–1.21 |   0.93–0.98 | 7.0–9.27 |
-| HEIR lax.map | 0.99–1.00 |   0.93–0.98 |  7.4–7.9 |
-| Native       | 0.65–0.78 |   0.98–0.99 |  5.1–6.2 |
+| Strategy     | C(8)/C(1) | Host factor |      S(8) |
+| ------------ | --------: | ----------: | --------: |
+| HEIR vmap    | 0.92–1.21 |   0.93–0.98 | 7.00–9.27 |
+| HEIR lax.map | 0.99–1.00 |   0.93–0.98 | 7.37–7.86 |
+| Native       | 0.65–0.78 |   0.98–0.99 | 5.12–6.15 |
+
+S(8) values are computed from the full-precision medians in
+[`../results/multichip/scaling_summary_server_ms_per_image.json`](../results/multichip/scaling_summary_server_ms_per_image.json).
+The maximum, LeNet 16K vmap, is 107.68186 / 11.62239 ms per image = 9.265×,
+reported as 9.27×. Native CROSS 32K configurations are missing (no 1-chip run;
+LeNet 32K 8-chip run failed), so no S(8) is given for them.
 
 - **\[M\] The superlinearity is fully explained** by HEIR vmap's per-image
   device cost being 10–21% higher at 8 images per chip. Parallel distribution

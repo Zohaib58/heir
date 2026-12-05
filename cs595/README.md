@@ -37,23 +37,41 @@ the TPU was idle about 90% of the time. The project changed four things:
    configuration, level-aware encoding (encode at the level the ciphertext is
    at, so no extra rescales), float64 client buffers, and round-trip-exact float
    literals.
+
 1. **`OutlineCompiledRegions`.** A new MLIR pass that moves the whole
    server-side HE computation into one `jaxiteword.compiled_region` op.
+
 1. **Emitter and raw-array execution.** The emitter lowers that region to a
    single `jax.jit`-compiled function over raw `uint32` arrays, with no Python
    ciphertext objects inside. A *prepared* runtime encodes plaintext weights and
    lays out keys once, offline. Each request then makes a single device call.
-1. **Multi-chip serving.** A data-parallel plan shards a batch of independent
-   encrypted requests across chips with `jax.shard_map` (a `pmap`-style
-   one-program-per-device layout). Each chip evaluates its local batch with
-   `jax.lax.map` (default) or `jax.vmap` (variant).
+
+1. **Multi-chip serving.** The emitted `_DataParallelPlan` splits a batch of
+   independent encrypted requests across TPU chips.
+
+   - **Across chips:** `jax.shard_map` over a 1-D device mesh runs one copy of
+     the compiled program on each chip, each on its own slice of the batch. This
+     is the actual multi-device implementation.
+   - **Within a chip:** by default, `jax.lax.map` evaluates the chip's local
+     requests one after another inside one compiled call.
+   - **Optional variant:**
+     [`analysis/patch_program.py`](analysis/patch_program.py) `--vmap` rewrites
+     the generated program to use `jax.vmap` instead, which batches the chip's
+     local requests into one vectorized computation.
+
+   The layout is "pmap-style" (one program instance per device, data split along
+   the batch), but that describes the distribution pattern only. HEIR's plan
+   does not call the legacy `jax.pmap` API. (The Native CROSS baseline does: its
+   own `Mapping` class in CROSS uses `jax.pmap`.)
 
 **Results** (measured unless marked):
 
 - AlexNet-Tiny 8K: 8.09 s → **20.46 ms** on one chip, 395× faster.
 - HEIR is 1.21–3.09× faster than hand-written Native CROSS on one chip.
-- Strong scaling from 1 to 8 chips (global batch 8) reaches 7.0–9.3× with vmap,
-  7.4–7.9× with lax.map and 5.1–6.2× for Native CROSS.
+- Strong scaling from 1 to 8 chips (global batch 8) reaches 7.00–9.27× with vmap
+  (maximum: LeNet 16K, 9.265× from full-precision medians), 7.37–7.86× with
+  lax.map and 5.12–6.15× for Native CROSS.
+- On 8 chips, HEIR (vmap) is 1.20–3.06× faster than Native CROSS (Section 3.3).
 - Encrypted predictions match plaintext predictions on all 10,000 test images
   for every configuration.
 
@@ -171,9 +189,38 @@ per-run JSONs in [`results/single_chip/`](results/single_chip/) and
 
 | Strategy                 | Speedup at 8 chips (S(8)) | C(8)/C(1) | Host factor |
 | ------------------------ | ------------------------: | --------: | ----------: |
-| HEIR, per-chip `vmap`    |                  7.0–9.27 | 0.92–1.21 |   0.93–0.98 |
-| HEIR, per-chip `lax.map` |                   7.4–7.9 | 0.99–1.00 |   0.93–0.98 |
-| Native CROSS             |                   5.1–6.2 | 0.65–0.78 |   0.98–0.99 |
+| HEIR, per-chip `vmap`    |                 7.00–9.27 | 0.92–1.21 |   0.93–0.98 |
+| HEIR, per-chip `lax.map` |                 7.37–7.86 | 0.99–1.00 |   0.93–0.98 |
+| Native CROSS             |                 5.12–6.15 | 0.65–0.78 |   0.98–0.99 |
+
+All speedups are S(n) = (ms per image on 1 chip) / (ms per image on n chips),
+computed from the full-precision medians in
+`scaling_summary_server_ms_per_image.json`. `figures/make_figures.py` computes
+the same values from the same file.
+
+**Maximum speedup, LeNet 16K with vmap:**
+
+- 1 chip: 107.68186 ms per image (batch median 861.455 ms ÷ 8).
+- 8 chips: 11.62239 ms per image (batch median 92.979 ms ÷ 8).
+- S(8) = 107.68186 / 11.62239 = **9.265×**, reported as **9.27×** to two
+  decimals.
+- Rounded table values (861.45 / 92.98 ms) give the same 9.27×.
+- No committed result file gives 9.25×. If a 9.25× figure appears in an earlier
+  draft, it does not match these medians and should be replaced by 9.27×.
+
+**Native CROSS / HEIR (vmap) server time per image**, same file (above 1 means
+HEIR is faster; "—" means the run is missing):
+
+| Chips | AlexNet 8K | AlexNet 16K | AlexNet 32K | LeNet 8K | LeNet 16K | LeNet 32K |
+| ----: | ---------: | ----------: | ----------: | -------: | --------: | --------: |
+|     1 |      1.65× |       1.56× |           — |    0.80× |     0.79× |         — |
+|     2 |      1.99× |       1.66× |       2.40× |    0.92× |     0.82× |     1.13× |
+|     4 |      2.27× |       2.09× |       2.64× |    1.23× |     0.99× |     1.18× |
+|     8 |      2.26× |       2.31× |       3.06× |    1.37× |     1.20× |         — |
+
+At 1 chip with 8 images, Native CROSS is faster than HEIR vmap on LeNet
+(0.79–0.80×). This is the batch-8 wide-MAC effect described in Section 3.8. HEIR
+pulls ahead as each chip's local batch shrinks.
 
 - **\[M\]** **S(8) = 8 × C(8)/C(1) × host factor**, where C(b) is device time
   per image at b images per chip. This identity is exact.
@@ -183,7 +230,9 @@ per-run JSONs in [`results/single_chip/`](results/single_chip/) and
 - Native CROSS scales sublinearly because batching amortizes its work on one
   chip, so C(8)/C(1) is below 1.
 - Native 32K has no 1-chip baseline (not run), and the Native LeNet 32K 8-chip
-  run exited with an error, so those points are missing.
+  run exited with an error. Those points are missing (`null` in the JSON). No
+  speedup or ratio is computed for them, and the figure labels them instead of
+  plotting them.
 - Figure: [`figures/fig3_strong_scaling.png`](figures/fig3_strong_scaling.png).
 
 ### 3.4 Quantitative attribution
@@ -307,6 +356,17 @@ The figure files from the submitted report were not found in the project
 workspace. The figures here are regenerated from the same result files by
 [`figures/make_figures.py`](figures/make_figures.py). Their numbers match the
 report's, but their styling may differ.
+
+How each figure gets its numbers:
+
+- **Figs. 1, 2, 3 and 5** read the committed files in `results/` at run time.
+  Fig. 3 computes every speedup from
+  `results/multichip/scaling_summary_server_ms_per_image.json`, the same source
+  as the tables in Section 3.3.
+- **Fig. 4** is the one exception. Its device-time and HBM values are
+  transcribed into `make_figures.py` from
+  [`analysis/performance_attribution.md`](analysis/performance_attribution.md)
+  §2, because the XProf traces they were extracted from are omitted (Section 7).
 
 ______________________________________________________________________
 
@@ -500,8 +560,12 @@ ______________________________________________________________________
   operations.
 - **Recorded events only.** XProf HBM is bandwidth × time accounting, and some
   HEIR 8-image traces lose events, which `dropped_events.py` estimates.
-- **Multi-chip API.** Distribution uses `jax.shard_map` (one program per device
-  over a 1-D mesh), not the legacy `jax.pmap` API. Requests are independent, so
-  there is no cross-chip communication.
+- **Multi-chip API.** HEIR's multi-device implementation is `jax.shard_map`: one
+  instance of the compiled program per chip over a 1-D mesh, with `jax.lax.map`
+  per chip by default and an optional `jax.vmap` variant
+  (`patch_program.py --vmap`). "pmap-style" describes this distribution pattern,
+  not the API; HEIR does not call `jax.pmap`. Requests are independent, so there
+  is no cross-chip communication. The Native CROSS baseline uses CROSS's own
+  `jax.pmap`-based `Mapping`.
 
 <!-- mdformat global-off -->

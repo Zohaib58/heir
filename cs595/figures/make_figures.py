@@ -210,7 +210,7 @@ def fig3_scaling():
       s = [series["1"] / series[str(k)] for k in n]
       ax.plot(n, s, marker="o", ms=4, lw=2, color=col, label=name)
       ax.annotate(
-          f"{s[-1]:.1f}",
+          f"{s[-1]:.2f}",
           (n[-1], s[-1]),
           fontsize=7,
           color=INK2,

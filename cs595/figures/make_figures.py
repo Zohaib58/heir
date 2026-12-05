@@ -175,6 +175,15 @@ def fig2_single_chip():
   save(fig, "fig2_single_chip_vs_native")
 
 
+# Legend text for the JSON series keys: across chips every series is pmap-style
+# data parallel; the HEIR series differ in whether vmap is used within a chip.
+LEGEND = {
+    "HEIR vmap": "HEIR (vmap within each chip)",
+    "HEIR lax.map": "HEIR (no vmap)",
+    "Native": "Native CROSS",
+}
+
+
 def fig3_scaling():
   d = json.load(
       open(
@@ -208,7 +217,9 @@ def fig3_scaling():
         continue
       n = sorted(int(k) for k in series if series[k] is not None)
       s = [series["1"] / series[str(k)] for k in n]
-      ax.plot(n, s, marker="o", ms=4, lw=2, color=col, label=name)
+      ax.plot(
+          n, s, marker="o", ms=4, lw=2, color=col, label=LEGEND.get(name, name)
+      )
       ax.annotate(
           f"{s[-1]:.2f}",
           (n[-1], s[-1]),

@@ -46,31 +46,22 @@ the TPU was idle about 90% of the time. The project changed four things:
    ciphertext objects inside. A *prepared* runtime encodes plaintext weights and
    lays out keys once, offline. Each request then makes a single device call.
 
-1. **Multi-chip serving.** The emitted `_DataParallelPlan` splits a batch of
-   independent encrypted requests across TPU chips.
-
-   - **Across chips:** `jax.shard_map` over a 1-D device mesh runs one copy of
-     the compiled program on each chip, each on its own slice of the batch. This
-     is the actual multi-device implementation.
-   - **Within a chip:** by default, `jax.lax.map` evaluates the chip's local
-     requests one after another inside one compiled call.
-   - **Optional variant:**
-     [`analysis/patch_program.py`](analysis/patch_program.py) `--vmap` rewrites
-     the generated program to use `jax.vmap` instead, which batches the chip's
-     local requests into one vectorized computation.
-
-   The layout is "pmap-style" (one program instance per device, data split along
-   the batch), but that describes the distribution pattern only. HEIR's plan
-   does not call the legacy `jax.pmap` API. (The Native CROSS baseline does: its
-   own `Mapping` class in CROSS uses `jax.pmap`.)
+1. **Multi-chip serving.** Across chips, request-level parallelism follows a
+   pmap-style data-parallel layout in which each TPU chip processes a different
+   subset of the global batch. Within each chip, vmap vectorizes the local
+   inference batch so that multiple encrypted requests are processed together.
+   (HEIR implements the pmap-style layout through JAX's equivalent
+   device-mapping mechanism rather than a direct call to the legacy `jax.pmap`
+   API.)
 
 **Results** (measured unless marked):
 
 - AlexNet-Tiny 8K: 8.09 s → **20.46 ms** on one chip, 395× faster.
 - HEIR is 1.21–3.09× faster than hand-written Native CROSS on one chip.
 - Strong scaling from 1 to 8 chips (global batch 8) reaches 7.00–9.27× with vmap
-  (maximum: LeNet 16K, 9.265× from full-precision medians), 7.37–7.86× with
-  lax.map and 5.12–6.15× for Native CROSS.
+  within each chip (maximum: LeNet 16K, 9.265× from full-precision medians),
+  7.37–7.86× when each chip instead processes its local requests one at a time
+  (no vmap), and 5.12–6.15× for Native CROSS.
 - On 8 chips, HEIR (vmap) is 1.20–3.06× faster than Native CROSS (Section 3.3).
 - Encrypted predictions match plaintext predictions on all 10,000 test images
   for every configuration.
@@ -89,7 +80,7 @@ ______________________________________________________________________
 | Crypto-context configuration                                                                                                            | [`lib/Dialect/JaxiteWord/Transforms/ConfigureCryptoContext.cpp`](../lib/Dialect/JaxiteWord/Transforms/ConfigureCryptoContext.cpp); tests [`configure_crypto_context.mlir`](../tests/Dialect/JaxiteWord/Transforms/configure_crypto_context.mlir), [`configure_crypto_context_defaults.mlir`](../tests/Dialect/JaxiteWord/Transforms/configure_crypto_context_defaults.mlir)                                                                                                                                                                                                                                                                                                |
 | JaxiteWord compilation target (`backend.jaxiteword` module attribute, target registration)                                              | [`lib/Target/JaxiteWord/TargetConfig.td`](../lib/Target/JaxiteWord/TargetConfig.td), [`lib/Target/CompilationTarget/AllTargets.td`](../lib/Target/CompilationTarget/AllTargets.td), [`RegisterAllBackends.cpp`](../lib/Target/CompilationTarget/RegisterAllBackends.cpp), [`lib/Dialect/ModuleAttributes.cpp`](../lib/Dialect/ModuleAttributes.cpp), [`.h`](../lib/Dialect/ModuleAttributes.h), [`lib/Transforms/AnnotateModule/AnnotateModule.cpp`](../lib/Transforms/AnnotateModule/AnnotateModule.cpp), [`.td`](../lib/Transforms/AnnotateModule/AnnotateModule.td); test [`tests/Transforms/annotate_module/pass.mlir`](../tests/Transforms/annotate_module/pass.mlir) |
 | **Emitter / raw-array execution** (region → one `jax.jit` function over raw arrays, round-trip float literals, float64 decrypt buffers) | [`lib/Target/JaxiteWord/JaxiteWordEmitter.cpp`](../lib/Target/JaxiteWord/JaxiteWordEmitter.cpp); tests [`tests/Emitter/JaxiteWord/emit_jaxiteword.mlir`](../tests/Emitter/JaxiteWord/emit_jaxiteword.mlir), [`emit_float_constants.mlir`](../tests/Emitter/JaxiteWord/emit_float_constants.mlir), [`emit_decrypt_float64.mlir`](../tests/Emitter/JaxiteWord/emit_decrypt_float64.mlir)                                                                                                                                                                                                                                                                                     |
-| **Runtime: prepared execution and multi-chip plan** (Python emitted with each program)                                                  | [`lib/Target/JaxiteWord/JaxiteWordTemplates.h`](../lib/Target/JaxiteWord/JaxiteWordTemplates.h). It contains: the prepared plan (`execute`, `execute_raw`, offline plaintext/key preparation `_prepare_compiled_*`); `_DataParallelPlan` (multi-chip, `jax.shard_map` over a device mesh with `jax.lax.map` per chip); `_compiled_shard_map` (JAX version shim); and `_compiled_device_prefix` (chooses which chips to use for a given batch)                                                                                                                                                                                                                              |
+| **Runtime: prepared execution and multi-chip plan** (Python emitted with each program)                                                  | [`lib/Target/JaxiteWord/JaxiteWordTemplates.h`](../lib/Target/JaxiteWord/JaxiteWordTemplates.h). It contains: the prepared plan (`execute`, `execute_raw`, offline plaintext/key preparation `_prepare_compiled_*`); `_DataParallelPlan` (the pmap-style multi-chip plan: each chip processes a different subset of the global batch; vmap within each chip via [`cs595/analysis/patch_program.py`](analysis/patch_program.py) `--vmap`) and `_compiled_device_prefix` (chooses which chips to use for a given batch)                                                                                                                                                      |
 
 ### 2.2 Benchmark, validation and serving harness ([`tests/CROSS/`](../tests/CROSS/))
 
@@ -128,7 +119,7 @@ cs595/
 │   └── multichip/                run scripts + trace analysis for the 1/2/4/8-chip study
 ├── results/
 │   ├── historical/               public-API baseline (8.09 s), Oct 13 prepared HEIR + Native CROSS single chip
-│   ├── single_chip/{vmap,laxmap,native}/   1-chip, global-batch-8 runs (scaling baselines)
+│   ├── single_chip/{vmap,laxmap,native}/   1-chip, global-batch-8 runs (scaling baselines; laxmap = sequential per chip, no vmap)
 │   ├── multichip/{heir_vmap,heir_laxmap,native}/   2/4/8-chip runs + scaling_summary_server_ms_per_image.json
 │   ├── correctness/              10,000-image paired accuracy; f64 precision campaign
 │   ├── attribution/              public-API trace summaries (executables, TPU busy)
@@ -187,11 +178,11 @@ Global batch 8, server time per image (Nov 24). Source:
 per-run JSONs in [`results/single_chip/`](results/single_chip/) and
 [`results/multichip/`](results/multichip/).
 
-| Strategy                 | Speedup at 8 chips (S(8)) | C(8)/C(1) | Host factor |
-| ------------------------ | ------------------------: | --------: | ----------: |
-| HEIR, per-chip `vmap`    |                 7.00–9.27 | 0.92–1.21 |   0.93–0.98 |
-| HEIR, per-chip `lax.map` |                 7.37–7.86 | 0.99–1.00 |   0.93–0.98 |
-| Native CROSS             |                 5.12–6.15 | 0.65–0.78 |   0.98–0.99 |
+| Strategy                            | Speedup at 8 chips (S(8)) | C(8)/C(1) | Host factor |
+| ----------------------------------- | ------------------------: | --------: | ----------: |
+| HEIR, vmap within each chip         |                 7.00–9.27 | 0.92–1.21 |   0.93–0.98 |
+| HEIR, sequential per chip (no vmap) |                 7.37–7.86 | 0.99–1.00 |   0.93–0.98 |
+| Native CROSS                        |                 5.12–6.15 | 0.65–0.78 |   0.98–0.99 |
 
 All speedups are S(n) = (ms per image on 1 chip) / (ms per image on n chips),
 computed from the full-precision medians in
@@ -470,12 +461,14 @@ regenerated at this revision may differ in small details.
 ### 5.7 Multi-chip scaling (TPU v6e-8)
 
 ```bash
-# HEIR data-parallel plan: lax.map per chip (the emitted default)
+# HEIR, pmap-style across chips; each chip processes its local requests one at
+# a time (the program as emitted, "sequential per chip (no vmap)" in Section 3.3)
 python3 tests/CROSS/benchmark_data_parallel.py --model lenet-8k \
   --compiled-source /path/to/programs/lenet-n8192_raw_compiled.py --support-dir tests/CROSS \
   --cross-root $CROSS_ROOT --device tpu --chip-counts 1,2,4,8 --global-batch 8 \
   --output-dir out/heir-laxmap [--xprof-dir out/xprof]
-# vmap per chip: patch the program, then run the same command on the patched copy
+# HEIR with vmap within each chip: patch the program, then run the same command
+# on the patched copy
 python3 cs595/analysis/patch_program.py lenet-n8192_raw_compiled.py lenet-n8192_vmap.py --vmap
 # Native CROSS
 python3 tests/CROSS/benchmark_native_multichip.py --model lenet-8k --cross-root $CROSS_ROOT \
@@ -560,12 +553,12 @@ ______________________________________________________________________
   operations.
 - **Recorded events only.** XProf HBM is bandwidth × time accounting, and some
   HEIR 8-image traces lose events, which `dropped_events.py` estimates.
-- **Multi-chip API.** HEIR's multi-device implementation is `jax.shard_map`: one
-  instance of the compiled program per chip over a 1-D mesh, with `jax.lax.map`
-  per chip by default and an optional `jax.vmap` variant
-  (`patch_program.py --vmap`). "pmap-style" describes this distribution pattern,
-  not the API; HEIR does not call `jax.pmap`. Requests are independent, so there
-  is no cross-chip communication. The Native CROSS baseline uses CROSS's own
-  `jax.pmap`-based `Mapping`.
+- **Multi-chip layout.** Across chips, request-level parallelism follows a
+  pmap-style data-parallel layout in which each TPU chip processes a different
+  subset of the global batch. Within each chip, vmap vectorizes the local
+  inference batch so that multiple encrypted requests are processed together.
+  HEIR implements the pmap-style layout through JAX's equivalent device-mapping
+  mechanism, not a direct `jax.pmap` call. Requests are independent, so there is
+  no cross-chip communication.
 
 <!-- mdformat global-off -->

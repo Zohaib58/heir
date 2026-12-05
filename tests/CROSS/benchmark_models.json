@@ -1,0 +1,458 @@
+{
+  "schema_version": 1,
+  "parameter_catalog": "benchmark_params.json",
+  "models": {
+    "alexnet-tiny-4k": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated/alexnet-tiny-n4096.mlir",
+      "generated_python_path": "alexnet/generated/alexnet-tiny-n4096_cross.py",
+      "pristine_python_path": "alexnet/generated/alexnet-tiny-n4096_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "alexnet-tiny-4k",
+      "computation_sha256": "17fc829b76178d506de13a86d5fe9899ea3d0be377e1a6b13c165208746ba742",
+      "notes": "Existing CROSS 4K CD1 correctness parameters. Generated Python is unpatched."
+    },
+    "alexnet-tiny-8k": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated/alexnet-tiny-n8192.mlir",
+      "generated_python_path": "alexnet/generated/alexnet-tiny-n8192_cross.py",
+      "pristine_python_path": "alexnet/generated/alexnet-tiny-n8192_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-8k",
+      "computation_sha256": "e9c1e4748627c2ed09946e05f1147c04fa6d2a8f0e9d1b0e7e3677e56c847b7a",
+      "notes": "Experimental CD2 runtime parameters; not 128-bit secure. Generated Python is unpatched."
+    },
+    "alexnet-tiny-16k": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated/alexnet-tiny-n16384.mlir",
+      "generated_python_path": "alexnet/generated/alexnet-tiny-n16384_cross.py",
+      "pristine_python_path": "alexnet/generated/alexnet-tiny-n16384_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-16k",
+      "computation_sha256": "625c55b4fbcf03751440e086895b09a6d9452664e3aadc93c6fba522f7355f19",
+      "notes": "Experimental CD2 runtime parameters; not 128-bit secure. Generated Python is unpatched."
+    },
+    "alexnet-tiny-8k-rotation-init": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated-rotation-init/alexnet-tiny-n8192.mlir",
+      "generated_python_path": "alexnet/generated-rotation-init/alexnet-tiny-n8192_cross.py",
+      "pristine_python_path": "alexnet/generated-rotation-init/alexnet-tiny-n8192_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-8k",
+      "computation_sha256": "341e6693d644032bbf3c131895c325b3b58520810257ae98bee6391aec4382b0",
+      "baseline_model": "alexnet-tiny-8k",
+      "variant": "rotation-init",
+      "notes": "Rotation-initialization variant generated from the same model and parameters."
+    },
+    "alexnet-tiny-16k-rotation-init": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated-rotation-init/alexnet-tiny-n16384.mlir",
+      "generated_python_path": "alexnet/generated-rotation-init/alexnet-tiny-n16384_cross.py",
+      "pristine_python_path": "alexnet/generated-rotation-init/alexnet-tiny-n16384_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-16k",
+      "computation_sha256": "10f8e876cf44a70d601428ca3451738850cd37f7ef8922da3f6a6b38904122ad",
+      "baseline_model": "alexnet-tiny-16k",
+      "variant": "rotation-init",
+      "notes": "Rotation-initialization variant generated from the same model and parameters."
+    },
+    "alexnet-tiny-8k-rotation-init-cached": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated-rotation-init-cached/alexnet-tiny-n8192.mlir",
+      "generated_python_path": "alexnet/generated-rotation-init-cached/alexnet-tiny-n8192_cross.py",
+      "pristine_python_path": "alexnet/generated-rotation-init-cached/alexnet-tiny-n8192_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-8k",
+      "computation_sha256": "341e6693d644032bbf3c131895c325b3b58520810257ae98bee6391aec4382b0",
+      "baseline_model": "alexnet-tiny-8k",
+      "variant": "rotation-init-cached",
+      "notes": "Rotation initialization with cache_rotation_keys=True; only configuration differs from rotation-init."
+    },
+    "alexnet-tiny-16k-rotation-init-cached": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated-rotation-init-cached/alexnet-tiny-n16384.mlir",
+      "generated_python_path": "alexnet/generated-rotation-init-cached/alexnet-tiny-n16384_cross.py",
+      "pristine_python_path": "alexnet/generated-rotation-init-cached/alexnet-tiny-n16384_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-16k",
+      "computation_sha256": "10f8e876cf44a70d601428ca3451738850cd37f7ef8922da3f6a6b38904122ad",
+      "baseline_model": "alexnet-tiny-16k",
+      "variant": "rotation-init-cached",
+      "notes": "Rotation initialization with cache_rotation_keys=True; only configuration differs from rotation-init."
+    },
+    "alexnet-tiny-32k": {
+      "enabled": true,
+      "mlir_path": "alexnet/generated/alexnet-tiny-n32768.mlir",
+      "generated_python_path": "alexnet/generated/alexnet-tiny-n32768_cross.py",
+      "pristine_python_path": "alexnet/generated/alexnet-tiny-n32768_cross.py",
+      "entry_point": "alexnet_tiny",
+      "adapter": "alexnet_tiny",
+      "input_shape": [
+        1,
+        3,
+        16,
+        16
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.001,
+        "rel_tol": 0.001,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-32k",
+      "computation_sha256": "02ef02b3ef33bcb97385b3272f289ba9470e10c53dadb1532dfd981a22bfa5f1",
+      "notes": "CD2 parameters meeting the 128-bit classical OpenFHE 1.5.1 ceiling. Generated Python is unpatched."
+    },
+    "lenet-2k": {
+      "enabled": true,
+      "mlir_path": "lenet/generated/lenet-n2048.mlir",
+      "generated_python_path": "lenet/generated/lenet-n2048_cross.py",
+      "pristine_python_path": "lenet/generated/lenet-n2048_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "lenet-2k",
+      "computation_sha256": "a5e8e20da69ffbd6c4e500c9c5ba9b5bd7c7d8ea637da7c4c0824f2746a1ffcd",
+      "notes": "Existing CROSS 2K CD1 correctness parameters. Generated Python is unpatched."
+    },
+    "lenet-8k": {
+      "enabled": true,
+      "mlir_path": "lenet/generated/lenet-n8192.mlir",
+      "generated_python_path": "lenet/generated/lenet-n8192_cross.py",
+      "pristine_python_path": "lenet/generated/lenet-n8192_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-8k",
+      "computation_sha256": "6f2ebf956d5233bddb023d919ec5d7cd0f5922f628c3ece3052f2b19d97f70a2",
+      "notes": "Experimental CD2 runtime parameters; not 128-bit secure. Generated Python is unpatched."
+    },
+    "lenet-16k": {
+      "enabled": true,
+      "mlir_path": "lenet/generated/lenet-n16384.mlir",
+      "generated_python_path": "lenet/generated/lenet-n16384_cross.py",
+      "pristine_python_path": "lenet/generated/lenet-n16384_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-16k",
+      "computation_sha256": "861533a004130a8bd338075b9a72e6ab8dee31bb4d88b02206b384e9fc67a2ed",
+      "notes": "Experimental CD2 runtime parameters; not 128-bit secure. Generated Python is unpatched."
+    },
+    "lenet-8k-rotation-init": {
+      "enabled": true,
+      "mlir_path": "lenet/generated-rotation-init/lenet-n8192.mlir",
+      "generated_python_path": "lenet/generated-rotation-init/lenet-n8192_cross.py",
+      "pristine_python_path": "lenet/generated-rotation-init/lenet-n8192_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-8k",
+      "computation_sha256": "5c5415933e72a82f2302b6824446cc6cd374ff2db50dbe240f4dc8e6eafb42df",
+      "baseline_model": "lenet-8k",
+      "variant": "rotation-init",
+      "notes": "Rotation-initialization variant generated from the same model and parameters."
+    },
+    "lenet-16k-rotation-init": {
+      "enabled": true,
+      "mlir_path": "lenet/generated-rotation-init/lenet-n16384.mlir",
+      "generated_python_path": "lenet/generated-rotation-init/lenet-n16384_cross.py",
+      "pristine_python_path": "lenet/generated-rotation-init/lenet-n16384_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-16k",
+      "computation_sha256": "e2c8e96f8aee3e5f102a7aa26c18aa226e0b2f46df2f123aea51a89ae1e4311d",
+      "baseline_model": "lenet-16k",
+      "variant": "rotation-init",
+      "notes": "Rotation-initialization variant generated from the same model and parameters."
+    },
+    "lenet-8k-rotation-init-cached": {
+      "enabled": true,
+      "mlir_path": "lenet/generated-rotation-init-cached/lenet-n8192.mlir",
+      "generated_python_path": "lenet/generated-rotation-init-cached/lenet-n8192_cross.py",
+      "pristine_python_path": "lenet/generated-rotation-init-cached/lenet-n8192_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-8k",
+      "computation_sha256": "5c5415933e72a82f2302b6824446cc6cd374ff2db50dbe240f4dc8e6eafb42df",
+      "baseline_model": "lenet-8k",
+      "variant": "rotation-init-cached",
+      "notes": "Rotation initialization with cache_rotation_keys=True; only configuration differs from rotation-init."
+    },
+    "lenet-16k-rotation-init-cached": {
+      "enabled": true,
+      "mlir_path": "lenet/generated-rotation-init-cached/lenet-n16384.mlir",
+      "generated_python_path": "lenet/generated-rotation-init-cached/lenet-n16384_cross.py",
+      "pristine_python_path": "lenet/generated-rotation-init-cached/lenet-n16384_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-16k",
+      "computation_sha256": "e2c8e96f8aee3e5f102a7aa26c18aa226e0b2f46df2f123aea51a89ae1e4311d",
+      "baseline_model": "lenet-16k",
+      "variant": "rotation-init-cached",
+      "notes": "Rotation initialization with cache_rotation_keys=True; only configuration differs from rotation-init."
+    },
+    "lenet-32k": {
+      "enabled": true,
+      "mlir_path": "lenet/generated/lenet-n32768.mlir",
+      "generated_python_path": "lenet/generated/lenet-n32768_cross.py",
+      "pristine_python_path": "lenet/generated/lenet-n32768_cross.py",
+      "entry_point": "lenet",
+      "adapter": "lenet",
+      "input_shape": [
+        1,
+        1,
+        28,
+        28
+      ],
+      "output_shape": [
+        10
+      ],
+      "trained_weight_source": "$CROSS_ROOT/demos/maple_data/lenet_*.bin",
+      "seed": 42,
+      "correctness": {
+        "abs_tol": 0.15,
+        "rel_tol": 0.15,
+        "require_argmax_match": true
+      },
+      "crypto_profile": "cd2-32k",
+      "computation_sha256": "e3844d6c51fd92b9282b9a6c1a2910b5114e97bacff244c5d39e29b484b14541",
+      "notes": "CD2 parameters meeting the 128-bit classical OpenFHE 1.5.1 ceiling. Generated Python is unpatched."
+    },
+    "lola-current": {
+      "enabled": false,
+      "disabled_reason": "LoLA MLIR, generated Python, trained weights, and reference adapter are not yet available."
+    }
+  }
+}

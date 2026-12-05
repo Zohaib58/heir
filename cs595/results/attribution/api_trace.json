@@ -1,0 +1,134 @@
+{
+  "/device:TPU:0|XLA Modules": {
+    "n": 111008,
+    "busy_ms": 589.860866,
+    "span_ms": 6604.201138,
+    "first": 1146775228.0,
+    "last": 7750976366.0,
+    "distinct": 21,
+    "top": [
+      [
+        "jit_convert_element_type",
+        22680
+      ],
+      [
+        "jit_multiply",
+        19019
+      ],
+      [
+        "jit_right_shift",
+        16329
+      ],
+      [
+        "jit_subtract",
+        11188
+      ],
+      [
+        "jit_add",
+        6898
+      ],
+      [
+        "jit__where",
+        5739
+      ],
+      [
+        "jit_greater_equal",
+        5523
+      ],
+      [
+        "jit_bitwise_and",
+        5443
+      ],
+      [
+        "jit_broadcast_in_dim",
+        2564
+      ],
+      [
+        "jit_reshape",
+        2316
+      ],
+      [
+        "jit_bitcast_convert_type",
+        2129
+      ],
+      [
+        "jit__einsum",
+        2129
+      ]
+    ]
+  },
+  "/device:TPU:0|XLA Ops": {
+    "n": 558960,
+    "busy_ms": 586.625096,
+    "span_ms": 6604.20113,
+    "first": 1146775236.0,
+    "last": 7750976366.0,
+    "distinct": 1243,
+    "top": null
+  },
+  "host|python": {
+    "n": 642144,
+    "top": [
+      [
+        "ParseArguments",
+        111008
+      ],
+      [
+        "PjRtCApiLoadedExecutable::Execute",
+        111008
+      ],
+      [
+        "PJRT_LoadedExecutable_Execute linkage",
+        111008
+      ],
+      [
+        "PythonRefManager::CollectGarbage",
+        58872
+      ],
+      [
+        "PjitFunction(convert_element_type)",
+        45368
+      ],
+      [
+        "PjitFunction(multiply)",
+        38038
+      ],
+      [
+        "PjitFunction(right_shift)",
+        32658
+      ],
+      [
+        "PjitFunction(subtract)",
+        22376
+      ],
+      [
+        "DevicePut",
+        14116
+      ],
+      [
+        "PjitFunction(add)",
+        13796
+      ],
+      [
+        "PjitFunction(_where)",
+        11478
+      ],
+      [
+        "PjitFunction(greater_equal)",
+        11046
+      ],
+      [
+        "PjitFunction(bitwise_and)",
+        10886
+      ],
+      [
+        "PjRtCApiCompiler::BufferFromHostBuffer(s64[])",
+        6222
+      ],
+      [
+        "PjRtCApiCompiler::BufferFromHostBuffer(u64[])",
+        5653
+      ]
+    ]
+  }
+}

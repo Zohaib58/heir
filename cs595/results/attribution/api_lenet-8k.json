@@ -1,0 +1,134 @@
+{
+  "/device:TPU:0|XLA Modules": {
+    "n": 213701,
+    "busy_ms": 1233.241891,
+    "span_ms": 12533.216805,
+    "first": 2246834660.0,
+    "last": 14780051465.0,
+    "distinct": 21,
+    "top": [
+      [
+        "jit_convert_element_type",
+        45826
+      ],
+      [
+        "jit_multiply",
+        37266
+      ],
+      [
+        "jit_right_shift",
+        31977
+      ],
+      [
+        "jit_subtract",
+        21791
+      ],
+      [
+        "jit_add",
+        13897
+      ],
+      [
+        "jit__where",
+        11126
+      ],
+      [
+        "jit_greater_equal",
+        10790
+      ],
+      [
+        "jit_bitwise_and",
+        10659
+      ],
+      [
+        "jit_broadcast_in_dim",
+        4556
+      ],
+      [
+        "jit_reshape",
+        3921
+      ],
+      [
+        "jit_bitcast_convert_type",
+        3524
+      ],
+      [
+        "jit__einsum",
+        3524
+      ]
+    ]
+  },
+  "/device:TPU:0|XLA Ops": {
+    "n": 1076963,
+    "busy_ms": 1227.81476,
+    "span_ms": 12533.216799,
+    "first": 2246834666.0,
+    "last": 14780051465.0,
+    "distinct": 1240,
+    "top": null
+  },
+  "host|python": {
+    "n": 665805,
+    "top": [
+      [
+        "ParseArguments",
+        213701
+      ],
+      [
+        "PjitFunction(convert_element_type)",
+        91660
+      ],
+      [
+        "PjitFunction(multiply)",
+        74532
+      ],
+      [
+        "PjitFunction(right_shift)",
+        63954
+      ],
+      [
+        "PjitFunction(subtract)",
+        43582
+      ],
+      [
+        "PjitFunction(add)",
+        27794
+      ],
+      [
+        "DevicePut",
+        24702
+      ],
+      [
+        "PjitFunction(_where)",
+        22252
+      ],
+      [
+        "PjitFunction(greater_equal)",
+        21580
+      ],
+      [
+        "PjitFunction(bitwise_and)",
+        21318
+      ],
+      [
+        "PjitFunction(reshape)",
+        8584
+      ],
+      [
+        "PjitFunction(broadcast_in_dim)",
+        7118
+      ],
+      [
+        "PjitFunction(bitcast_convert_type)",
+        7048
+      ],
+      [
+        "PjitFunction(_einsum)",
+        7048
+      ],
+      [
+        "PjitFunction(left_shift)",
+        7048
+      ]
+    ]
+  }
+}

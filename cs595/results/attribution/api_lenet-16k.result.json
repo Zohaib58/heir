@@ -1,0 +1,154 @@
+{
+  "configuration": {
+    "enabled": true,
+    "mlir_path": "~/cross-profile-campaigns/rotation-init-ab-v2/heir/tests/CROSS/lenet/generated/lenet-n16384.mlir",
+    "generated_python_path": "~/cross-profile-campaigns/rotation-init-ab-v2/heir/tests/CROSS/lenet/generated/lenet-n16384_cross.py",
+    "pristine_python_path": "~/cross-profile-campaigns/rotation-init-ab-v2/heir/tests/CROSS/lenet/generated/lenet-n16384_cross.py",
+    "entry_point": "lenet",
+    "adapter": "lenet",
+    "input_shape": [
+      1,
+      1,
+      28,
+      28
+    ],
+    "output_shape": [
+      10
+    ],
+    "trained_weight_source": "~/CROSS_dev/demos/maple_data/lenet_*.bin",
+    "seed": 42,
+    "correctness": {
+      "abs_tol": 0.15,
+      "rel_tol": 0.15,
+      "require_argmax_match": true
+    },
+    "crypto_profile": "cd2-16k",
+    "computation_sha256": "861533a004130a8bd338075b9a72e6ab8dee31bb4d88b02206b384e9fc67a2ed",
+    "notes": "Experimental CD2 runtime parameters; not 128-bit secure. Generated Python is unpatched.",
+    "crypto": {
+      "slot_count": 8192,
+      "q_towers": [
+        2147352577,
+        1070727169,
+        1076002817,
+        1076789249,
+        1071087617,
+        1071415297,
+        1074429953,
+        1075937281,
+        1071513601,
+        1072496641,
+        1074266113,
+        1072857089,
+        1073184769,
+        1073053697,
+        1073872897,
+        1073971201,
+        1073479681,
+        1073643521
+      ],
+      "p_towers": [
+        2146959361,
+        2146336769,
+        2146041857,
+        2145976321
+      ],
+      "scaling_factor": 1.1525345044307968e+18,
+      "log_default_scale": 60,
+      "dnum": 5,
+      "r": 128,
+      "c": 128,
+      "composite_degree": 2,
+      "qp_bits": 665,
+      "security_ceiling": 438,
+      "security_qualified": false,
+      "security_note": "Experimental runtime configuration; not 128-bit secure.",
+      "output_scale": 1.1525345044307968e+18,
+      "batch": 1,
+      "ring_degree": 16384
+    }
+  },
+  "integrity": {
+    "pristine": {
+      "sha256": "861533a004130a8bd338075b9a72e6ab8dee31bb4d88b02206b384e9fc67a2ed",
+      "operation_counts": {
+        "add": 1586,
+        "add_plain": 4,
+        "matvec": 0,
+        "multiply": 3,
+        "plaintext_ciphertext_multiply": 1584,
+        "relinearize": 3,
+        "rescale": 37,
+        "rotate": 128,
+        "square": 0
+      }
+    },
+    "runnable": {
+      "sha256": "861533a004130a8bd338075b9a72e6ab8dee31bb4d88b02206b384e9fc67a2ed",
+      "operation_counts": {
+        "add": 1586,
+        "add_plain": 4,
+        "matvec": 0,
+        "multiply": 3,
+        "plaintext_ciphertext_multiply": 1584,
+        "relinearize": 3,
+        "rescale": 37,
+        "rotate": 128,
+        "square": 0
+      }
+    },
+    "passed": true
+  },
+  "operation_trace": {
+    "sha256": "0bf682bb6356724e0a8313b34c89b33faac489c44916d38c92484c8e8a8b040c",
+    "call_count": 3345
+  },
+  "stage": "xprof",
+  "correctness": "skipped",
+  "setup_ms": {
+    "generate_crypto_context": 0.020120000044698827,
+    "keygen_pke": 2565.798691999589,
+    "keygen_eval": 556.4606629995978,
+    "eval_key_layout": 200.81384799959778,
+    "configure_crypto_context": 50399.895703001675,
+    "encrypt": 1251.6370760004065,
+    "preprocessing": 145419.9350609997
+  },
+  "environment": {
+    "requested_device": "tpu",
+    "jax_backend": "tpu",
+    "jax_devices": [
+      "TPU_0(process=0,(0,0,0,0))",
+      "TPU_1(process=0,(1,0,0,0))",
+      "TPU_2(process=0,(0,1,0,0))",
+      "TPU_3(process=0,(1,1,0,0))",
+      "TPU_4(process=0,(0,2,0,0))",
+      "TPU_5(process=0,(1,2,0,0))",
+      "TPU_6(process=0,(0,3,0,0))",
+      "TPU_7(process=0,(1,3,0,0))"
+    ],
+    "python": "3.10.12 (main, Jul 15 2026, 23:40:17) [GCC 11.4.0]",
+    "cross_root": "~/cross-profile-campaigns/rotation-init-ab-v2/cross"
+  },
+  "packages": {
+    "jax": "0.6.2",
+    "jaxlib": "0.6.2",
+    "numpy": "2.2.6",
+    "libtpu": "0.0.17"
+  },
+  "generated_sha256": "dc628ec07576d89b349d4eceb6d7362e65a1aba5ffbed623ea514d4848addbde",
+  "captures": {
+    "cold": {
+      "coverage": "partial",
+      "duration_limit_seconds": 30.0,
+      "compute_finished_during_capture": false,
+      "compute_ms": 193950.3943540003
+    },
+    "warm": {
+      "coverage": "full",
+      "duration_limit_seconds": 30.0,
+      "compute_finished_during_capture": true,
+      "compute_ms": 16800.183643999844
+    }
+  }
+}

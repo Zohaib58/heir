@@ -1,0 +1,15 @@
+original {'program': '~/mac-exp-20261126/programs/alexnet-tiny-n8192_vmap.py', 'prepare_s': 526.6312124329997, 'shape': [1, 2, 64, 128, 4], 'dtype': 'uint32', 'logits_vs_expected': [{'passed': True, 'max_error': 1.1141683131654645e-09}, {'passed': True, 'max_error': 1.1141287892257878e-09}]}
+Traceback (most recent call last):
+  File "~/mac-exp-20261126/matrix/xcheck.py", line 78, in <module>
+    plan = getattr(mod, f"{entry}__preprocessed__prepare_compiled")(ctx, pre, encrypted[0])
+  File "~/mac-exp-20261126/programs/alexnet-tiny-n8192_cap16.py", line 10207, in alexnet_tiny__preprocessed__prepare_compiled
+    _execute(_input_specs)
+  File "~/mac-exp-20261126/programs/alexnet-tiny-n8192_cap16.py", line 10203, in _execute
+    return alexnet_tiny__preprocessed(ctx, {}, _encrypted_args[0], _preprocessed_args[0], _preprocessed_args[1], _preprocessed_args[2], _preprocessed_args[3], _preprocessed_args[4])
+  File "~/mac-exp-20261126/programs/alexnet-tiny-n8192_cap16.py", line 6441, in alexnet_tiny__preprocessed
+    _region_0_prepared_0 = _prepare_compiled_plaintext(v0, pt, v0.max_level)
+  File "~/mac-exp-20261126/programs/alexnet-tiny-n8192_cap16.py", line 366, in _prepare_compiled_plaintext
+    return ctx._param_cache._prepare_plaintext_payload(
+  File "~/multichip-laxmap-20261124/cross/jaxite_word/he_params.py", line 271, in _prepare_plaintext_payload
+    raise RuntimeError(
+RuntimeError: HEParameterCache must be initialized before preparing plaintext.

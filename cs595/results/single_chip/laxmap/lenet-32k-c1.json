@@ -1,0 +1,83 @@
+{
+  "implementation": "heir-prepared",
+  "model": "lenet-32k",
+  "chips": 1,
+  "within_chip": "sequential-calls",
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/singlechip-trace-20261124/heir/programs/lenet-n32768_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 2.1884716261411086e-12
+  },
+  "setup_s": 458.64498003100744,
+  "single_device_prepare_s": 1551.815336657004,
+  "multichip_compile_s": 0.0,
+  "timings": {
+    "server": {
+      "median_s": 1.6954952369997045,
+      "min_s": 1.6954275460011559,
+      "max_s": 1.6955785459867911,
+      "samples_s": [
+        1.6954436170053668,
+        1.6954275460011559,
+        1.6955186770064756,
+        1.6954952369997045,
+        1.6955785459867911
+      ],
+      "images_per_s": 4.718385416497277,
+      "ms_per_image": 211.93690462496306
+    },
+    "execute": {
+      "median_s": 1.6957068769988837,
+      "min_s": 1.695697976014344,
+      "max_s": 1.6957440769911045,
+      "samples_s": [
+        1.6957033369981218,
+        1.695697976014344,
+        1.6957068769988837,
+        1.6957238559989491,
+        1.6957440769911045
+      ],
+      "images_per_s": 4.717796518086107,
+      "ms_per_image": 211.96335962486046
+    },
+    "end_to_end": {
+      "median_s": 5.667768917002832,
+      "min_s": 5.634073497989448,
+      "max_s": 6.826684676008881,
+      "samples_s": [
+        6.826684676008881,
+        5.638964737008791,
+        5.634073497989448,
+        6.814137159002712,
+        5.667768917002832
+      ],
+      "images_per_s": 1.4114901502071955,
+      "ms_per_image": 708.471114625354
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/c1-laxmap-20261125/c1-xprof/lenet-32k-c1/server",
+      "events": 1000021,
+      "bytes": 390165384,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/c1-laxmap-20261125/c1-xprof/lenet-32k-c1/end-to-end",
+      "events": 620319,
+      "bytes": 326924543,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

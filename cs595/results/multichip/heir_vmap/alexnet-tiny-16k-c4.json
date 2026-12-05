@@ -1,0 +1,85 @@
+{
+  "implementation": "heir-prepared",
+  "model": "alexnet-tiny-16k",
+  "chips": 4,
+  "global_batch": 8,
+  "local_batch": 2,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-20261124/heir/programs/alexnet-tiny-n16384_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.1141922939827964e-09
+  },
+  "setup_s": 95.15503571502632,
+  "single_device_prepare_s": 550.1523361739819,
+  "multichip_compile_s": 724.3708033830044,
+  "timings": {
+    "server": {
+      "median_s": 0.07683156500570476,
+      "min_s": 0.07675103400833905,
+      "max_s": 0.07690757396630943,
+      "samples_s": [
+        0.07675706502050161,
+        0.07690757396630943,
+        0.076871883997228,
+        0.07683156500570476,
+        0.07675103400833905
+      ],
+      "images_per_s": 104.12387147659948,
+      "ms_per_image": 9.603945625713095
+    },
+    "execute": {
+      "median_s": 0.08286358398618177,
+      "min_s": 0.08256009401520714,
+      "max_s": 0.08314473397331312,
+      "samples_s": [
+        0.08286358398618177,
+        0.08286138402763754,
+        0.08288270403863862,
+        0.08256009401520714,
+        0.08314473397331312
+      ],
+      "images_per_s": 96.544219006193,
+      "ms_per_image": 10.35794799827272
+    },
+    "end_to_end": {
+      "median_s": 2.176834771002177,
+      "min_s": 2.1734473910182714,
+      "max_s": 4.432676994998474,
+      "samples_s": [
+        2.176834771002177,
+        2.175713471020572,
+        2.181879731011577,
+        4.432676994998474,
+        2.1734473910182714
+      ],
+      "images_per_s": 3.6750607379892863,
+      "ms_per_image": 272.10434637527214
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/heir-xprof/alexnet-tiny-16k-c4/server",
+      "events": 442776,
+      "bytes": 240613901,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/heir-xprof/alexnet-tiny-16k-c4/end-to-end",
+      "events": 204799,
+      "bytes": 218166970,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

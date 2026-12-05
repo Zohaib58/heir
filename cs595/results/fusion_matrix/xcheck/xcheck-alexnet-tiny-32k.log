@@ -1,0 +1,4 @@
+original {'program': '~/mac-exp-20261126/programs/alexnet-tiny-n32768_vmap.py', 'prepare_s': 618.8504123679995, 'shape': [1, 2, 128, 256, 4], 'dtype': 'uint32', 'logits_vs_expected': [{'passed': True, 'max_error': 1.1141056965868756e-09}, {'passed': True, 'max_error': 1.11403331004567e-09}]}
+cap16 {'program': '~/mac-exp-20261126/programs/alexnet-tiny-n32768_cap16.py', 'prepare_s': 602.1706535659978, 'shape': [1, 2, 128, 256, 4], 'dtype': 'uint32', 'bitwise_equal_to_original': [True, True], 'n_differing_words': [0, 0]}
+cap8 {'program': '~/mac-exp-20261126/programs/alexnet-tiny-n32768_cap8.py', 'prepare_s': 586.1149143209987, 'shape': [1, 2, 128, 256, 4], 'dtype': 'uint32', 'bitwise_equal_to_original': [True, True], 'n_differing_words': [0, 0]}
+status PASS ~/mac-exp-20261126/matrix/xcheck/alexnet-tiny-32k.json

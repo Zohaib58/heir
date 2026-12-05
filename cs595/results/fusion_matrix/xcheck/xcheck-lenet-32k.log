@@ -1,0 +1,4 @@
+original {'program': '~/mac-exp-20261126/programs/lenet-n32768_vmap.py', 'prepare_s': 1483.856221187998, 'shape': [1, 2, 128, 256, 4], 'dtype': 'uint32', 'logits_vs_expected': [{'passed': True, 'max_error': 1.0373923942097463e-12}, {'passed': True, 'max_error': 1.694644424787839e-12}]}
+cap16 {'program': '~/mac-exp-20261126/programs/lenet-n32768_cap16.py', 'prepare_s': 1323.2211848949992, 'shape': [1, 2, 128, 256, 4], 'dtype': 'uint32', 'bitwise_equal_to_original': [True, True], 'n_differing_words': [0, 0]}
+cap8 {'program': '~/mac-exp-20261126/programs/lenet-n32768_cap8.py', 'prepare_s': 1218.610341495998, 'shape': [1, 2, 128, 256, 4], 'dtype': 'uint32', 'bitwise_equal_to_original': [True, True], 'n_differing_words': [0, 0]}
+status PASS ~/mac-exp-20261126/matrix/xcheck/lenet-32k.json

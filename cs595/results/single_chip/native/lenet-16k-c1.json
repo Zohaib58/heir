@@ -1,0 +1,82 @@
+{
+  "implementation": "native-cross-v3",
+  "model": "lenet-16k",
+  "chips": 1,
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "cross_revision": "3ca05001b899f3e9a99f81a5ff179da522c3cd11",
+  "input_sha256": "a466e262ac0a327d5881cd4c940e7cc489d1a312a4a1ab1622dcb4cdd8f73b71",
+  "status": "PASS",
+  "correctness": {
+    "payload_equal": true,
+    "logits_ok": 8,
+    "max_abs_error": 4.9666937229631e-12
+  },
+  "build_plan_s": 0.04497518000425771,
+  "materialize_compile_s": 689.4393029480125,
+  "timings": {
+    "server": {
+      "median_s": 0.6846880500088446,
+      "min_s": 0.684637829021085,
+      "max_s": 0.6847821290139109,
+      "samples_s": [
+        0.6847821290139109,
+        0.6846802000072785,
+        0.6846880500088446,
+        0.684637829021085,
+        0.6847394300275482
+      ],
+      "images_per_s": 11.684153097014995,
+      "ms_per_image": 85.58600625110557
+    },
+    "execute": {
+      "median_s": 0.6908175899880007,
+      "min_s": 0.6904690089868382,
+      "max_s": 0.6909264090354554,
+      "samples_s": [
+        0.6908383399713784,
+        0.6909264090354554,
+        0.6907341399928555,
+        0.6904690089868382,
+        0.6908175899880007
+      ],
+      "images_per_s": 11.580481035723132,
+      "ms_per_image": 86.35219874850009
+    },
+    "end_to_end": {
+      "median_s": 3.2938100910396315,
+      "min_s": 2.9667035050224513,
+      "max_s": 3.345002349000424,
+      "samples_s": [
+        3.345002349000424,
+        2.9697325559682213,
+        3.301429230021313,
+        3.2938100910396315,
+        2.9667035050224513
+      ],
+      "images_per_s": 2.4287981938494045,
+      "ms_per_image": 411.72626137995394
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/c1-xprof/lenet-16k-c1/server",
+      "events": 410430,
+      "bytes": 81486778,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/c1-xprof/lenet-16k-c1/end-to-end",
+      "events": 180941,
+      "bytes": 57771921,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

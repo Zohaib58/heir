@@ -1,0 +1,82 @@
+{
+  "implementation": "heir-prepared",
+  "model": "lenet-16k",
+  "chips": 1,
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-20261124/heir/programs/lenet-n16384_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.2221335055073723e-12
+  },
+  "setup_s": 229.2814702139949,
+  "single_device_prepare_s": 1526.5615694510052,
+  "multichip_compile_s": 1387.013982440003,
+  "timings": {
+    "server": {
+      "median_s": 0.8614549120029551,
+      "min_s": 0.8614262420014711,
+      "max_s": 0.8660428830044111,
+      "samples_s": [
+        0.8660428830044111,
+        0.8614549120029551,
+        0.861437723004201,
+        0.8614987029941403,
+        0.8614262420014711
+      ],
+      "images_per_s": 9.286614875059831,
+      "ms_per_image": 107.68186400036939
+    },
+    "execute": {
+      "median_s": 0.8627432220018818,
+      "min_s": 0.8626565529993968,
+      "max_s": 0.8628887229933753,
+      "samples_s": [
+        0.8627432220018818,
+        0.8628887229933753,
+        0.8627334220000193,
+        0.8628602730022976,
+        0.8626565529993968
+      ],
+      "images_per_s": 9.272747436296347,
+      "ms_per_image": 107.84290275023523
+    },
+    "end_to_end": {
+      "median_s": 2.927535700997396,
+      "min_s": 2.9086878719972447,
+      "max_s": 2.946479771002487,
+      "samples_s": [
+        2.9086878719972447,
+        2.9119844010056113,
+        2.927535700997396,
+        2.9403428500008886,
+        2.946479771002487
+      ],
+      "images_per_s": 2.7326737628765527,
+      "ms_per_image": 365.9419626246745
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/c1-xprof/lenet-16k-c1/server",
+      "events": 280115,
+      "bytes": 350205138,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/c1-xprof/lenet-16k-c1/end-to-end",
+      "events": 135468,
+      "bytes": 334199955,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

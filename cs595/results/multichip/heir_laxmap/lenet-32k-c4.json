@@ -1,0 +1,85 @@
+{
+  "implementation": "heir-prepared",
+  "model": "lenet-32k",
+  "chips": 4,
+  "global_batch": 8,
+  "local_batch": 2,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-laxmap-20261124/heir/programs/lenet-n32768_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 2.7355895326763857e-12
+  },
+  "setup_s": 460.7445394219999,
+  "single_device_prepare_s": 1471.630961495,
+  "multichip_compile_s": 4407.833645651001,
+  "timings": {
+    "server": {
+      "median_s": 0.4398683010003879,
+      "min_s": 0.4397342309985106,
+      "max_s": 0.4399108210000122,
+      "samples_s": [
+        0.4398683010003879,
+        0.4399108210000122,
+        0.4397342309985106,
+        0.4398871009998402,
+        0.43982288100050937
+      ],
+      "images_per_s": 18.1872619186372,
+      "ms_per_image": 54.983537625048484
+    },
+    "execute": {
+      "median_s": 0.45329869099987263,
+      "min_s": 0.45203158100048313,
+      "max_s": 0.4535839410000335,
+      "samples_s": [
+        0.45203158100048313,
+        0.45341455999914615,
+        0.4535839410000335,
+        0.45329869099987263,
+        0.4532664010002918
+      ],
+      "images_per_s": 17.648407460330056,
+      "ms_per_image": 56.66233637498408
+    },
+    "end_to_end": {
+      "median_s": 4.673809374999109,
+      "min_s": 4.650950735000151,
+      "max_s": 8.121685745001741,
+      "samples_s": [
+        4.693527855000866,
+        8.121685745001741,
+        4.650950735000151,
+        4.673809374999109,
+        4.665698855000301
+      ],
+      "images_per_s": 1.711665872124176,
+      "ms_per_image": 584.2261718748887
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-laxmap-20261124/laxmap-xprof/lenet-32k-c4/server",
+      "events": 1000071,
+      "bytes": 661724010,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-laxmap-20261124/laxmap-xprof/lenet-32k-c4/end-to-end",
+      "events": 632708,
+      "bytes": 617690841,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

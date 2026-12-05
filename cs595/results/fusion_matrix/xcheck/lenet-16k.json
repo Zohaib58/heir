@@ -1,0 +1,88 @@
+{
+  "model": "lenet-16k",
+  "n_ciphertexts": 2,
+  "jax": "0.6.2",
+  "device": "TPU_0(process=0,(0,0,0,0))",
+  "same_outside_region": {
+    "original": true,
+    "cap16": true,
+    "cap8": true
+  },
+  "variants": {
+    "original": {
+      "program": "~/mac-exp-20261126/programs/lenet-n16384_vmap.py",
+      "prepare_s": 1471.9047143690004,
+      "sha256": [
+        "f80c3c1dfb63c0f8795e155f62874e0b8680d681831ce53a0f554057d1b28549",
+        "cab03e986f1dbdd0a5cc30a7e1955bc4f2bcceba731837eaa758c5a53b39c041"
+      ],
+      "shape": [
+        1,
+        2,
+        128,
+        128,
+        4
+      ],
+      "dtype": "uint32",
+      "logits_vs_expected": [
+        {
+          "passed": true,
+          "max_error": 3.055333763768431e-13
+        },
+        {
+          "passed": true,
+          "max_error": 8.739675649849232e-13
+        }
+      ]
+    },
+    "cap16": {
+      "program": "~/mac-exp-20261126/programs/lenet-n16384_cap16.py",
+      "prepare_s": 1318.8106316859994,
+      "sha256": [
+        "f80c3c1dfb63c0f8795e155f62874e0b8680d681831ce53a0f554057d1b28549",
+        "cab03e986f1dbdd0a5cc30a7e1955bc4f2bcceba731837eaa758c5a53b39c041"
+      ],
+      "shape": [
+        1,
+        2,
+        128,
+        128,
+        4
+      ],
+      "dtype": "uint32",
+      "bitwise_equal_to_original": [
+        true,
+        true
+      ],
+      "n_differing_words": [
+        0,
+        0
+      ]
+    },
+    "cap8": {
+      "program": "~/mac-exp-20261126/programs/lenet-n16384_cap8.py",
+      "prepare_s": 1188.9819804619983,
+      "sha256": [
+        "f80c3c1dfb63c0f8795e155f62874e0b8680d681831ce53a0f554057d1b28549",
+        "cab03e986f1dbdd0a5cc30a7e1955bc4f2bcceba731837eaa758c5a53b39c041"
+      ],
+      "shape": [
+        1,
+        2,
+        128,
+        128,
+        4
+      ],
+      "dtype": "uint32",
+      "bitwise_equal_to_original": [
+        true,
+        true
+      ],
+      "n_differing_words": [
+        0,
+        0
+      ]
+    }
+  },
+  "status": "PASS"
+}

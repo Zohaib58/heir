@@ -1,0 +1,85 @@
+{
+  "implementation": "native-cross-v3",
+  "model": "lenet-8k",
+  "chips": 4,
+  "global_batch": 8,
+  "local_batch": 2,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "cross_revision": "3ca05001b899f3e9a99f81a5ff179da522c3cd11",
+  "input_sha256": "a466e262ac0a327d5881cd4c940e7cc489d1a312a4a1ab1622dcb4cdd8f73b71",
+  "status": "PASS",
+  "correctness": {
+    "payload_equal": true,
+    "logits_ok": 8,
+    "max_abs_error": 5.286437954055145e-12
+  },
+  "build_plan_s": 0.027737699972931296,
+  "materialize_compile_s": 353.385369086056,
+  "timings": {
+    "server": {
+      "median_s": 0.1046383889624849,
+      "min_s": 0.10459335800260305,
+      "max_s": 0.104756418033503,
+      "samples_s": [
+        0.10467054898617789,
+        0.104756418033503,
+        0.10459335800260305,
+        0.1046383889624849,
+        0.10462986800121143
+      ],
+      "images_per_s": 76.45377647077662,
+      "ms_per_image": 13.079798620310612
+    },
+    "execute": {
+      "median_s": 0.10797618899960071,
+      "min_s": 0.10776937898481265,
+      "max_s": 0.10867169802077115,
+      "samples_s": [
+        0.10781944799236953,
+        0.10867169802077115,
+        0.10797618899960071,
+        0.10821806796593592,
+        0.10776937898481265
+      ],
+      "images_per_s": 74.09040895145488,
+      "ms_per_image": 13.497023624950089
+    },
+    "end_to_end": {
+      "median_s": 1.1246980029973201,
+      "min_s": 1.1210278639919125,
+      "max_s": 1.4497784979757853,
+      "samples_s": [
+        1.1246980029973201,
+        1.128542323014699,
+        1.1211682130233385,
+        1.1210278639919125,
+        1.4497784979757853
+      ],
+      "images_per_s": 7.11302054300799,
+      "ms_per_image": 140.58725037466502
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/native-xprof/lenet-8k-c4/server",
+      "events": 998109,
+      "bytes": 136547053,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/native-xprof/lenet-8k-c4/end-to-end",
+      "events": 407883,
+      "bytes": 82987019,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

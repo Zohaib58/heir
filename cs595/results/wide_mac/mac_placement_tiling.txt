@@ -1,0 +1,114 @@
+
+== lenet-8k
+  lb  nMAC  ns/(img*elem*operand)  HBM-input-share  out-pad  in-pad  out-space   | within-config corr(cost, HBM share)  cost: HBM-share<10% vs >50%
+   1    56      0.0078             0.09          1.00   1.00   {'VMEM': 55, 'HBM,VMEM': 1}  | +0.79   0.0078 (n=33) vs nan (n=0)
+   2    55      0.0104             0.19          1.00   1.00   {'VMEM': 54, 'HBM,VMEM': 1}  | +0.31   0.0084 (n=21) vs 0.0008 (n=1)
+   4    55      0.0164             0.49          1.00   1.00   {'HBM': 31, 'VMEM': 23, 'HBM,VMEM': 1}  | +0.15   0.0068 (n=2) vs 0.0092 (n=2)
+   8    55      0.0188             0.70          1.00   1.00   {'HBM': 52, 'VMEM': 2, 'HBM,VMEM': 1}  | -0.04   nan (n=0) vs 0.0188 (n=34)
+
+== lenet-16k
+  lb  nMAC  ns/(img*elem*operand)  HBM-input-share  out-pad  in-pad  out-space   | within-config corr(cost, HBM share)  cost: HBM-share<10% vs >50%
+   1    56      0.0116             0.38          1.00   1.00   {'VMEM': 55, 'HBM,VMEM': 1}  | +0.55   0.0059 (n=2) vs 0.0091 (n=2)
+   2    55      0.0164             0.58          1.00   1.00   {'HBM': 31, 'VMEM': 23, 'HBM,VMEM': 1}  | +0.01   0.0014 (n=1) vs 0.0164 (n=34)
+   4    53      0.0189             0.73          1.00   1.00   {'HBM': 51, 'HBM,VMEM': 1, 'VMEM': 1}  | -0.06   nan (n=0) vs 0.0189 (n=52)
+   8    55      0.0203             0.86          1.00   1.00   {'HBM': 52, 'HBM,VMEM': 1, 'VMEM': 2}  | -0.20   nan (n=0) vs 0.0203 (n=55)
+
+== lenet-32k
+  lb  nMAC  ns/(img*elem*operand)  HBM-input-share  out-pad  in-pad  out-space   | within-config corr(cost, HBM share)  cost: HBM-share<10% vs >50%
+   1    55      0.0173             0.73          1.00   1.00   {'HBM': 53, 'HBM,VMEM': 1, 'VMEM': 1}  | +0.44   0.0087 (n=1) vs 0.0173 (n=34)
+   2    51      0.0197             0.82          1.00   1.00   {'HBM': 50, 'HBM,VMEM': 1}  | +0.37   nan (n=0) vs 0.0197 (n=51)
+   4    49      0.0203             0.87          1.00   1.00   {'HBM': 48, 'HBM,VMEM': 1}  | +0.33   nan (n=0) vs 0.0203 (n=49)
+   8    53      0.0210             0.93          1.00   1.00   {'HBM': 52, 'HBM,VMEM': 1}  | +0.29   nan (n=0) vs 0.0210 (n=53)
+
+== alexnet-tiny-8k
+  lb  nMAC  ns/(img*elem*operand)  HBM-input-share  out-pad  in-pad  out-space   | within-config corr(cost, HBM share)  cost: HBM-share<10% vs >50%
+   1    29      0.0070             0.00          1.00   1.00   {'VMEM': 29}  | +0.46   0.0070 (n=28) vs nan (n=0)
+   2    29      0.0071             0.00          1.00   1.00   {'VMEM': 29}  | +0.59   0.0071 (n=27) vs nan (n=0)
+   4    29      0.0095             0.06          1.00   1.00   {'VMEM': 28, 'HBM,VMEM': 1}  | +0.17   0.0095 (n=26) vs 0.0087 (n=2)
+   8    26      0.0160             0.41          1.00   1.00   {'HBM': 22, 'HBM,VMEM': 2, 'VMEM': 2}  | -0.18   0.0130 (n=8) vs 0.0017 (n=2)
+
+== alexnet-tiny-16k
+  lb  nMAC  ns/(img*elem*operand)  HBM-input-share  out-pad  in-pad  out-space   | within-config corr(cost, HBM share)  cost: HBM-share<10% vs >50%
+   1    29      0.0075             0.00          1.00   1.00   {'VMEM': 29}  | +0.48   0.0073 (n=26) vs 0.0150 (n=1)
+   2    29      0.0112             0.20          1.00   1.00   {'VMEM': 28, 'HBM,VMEM': 1}  | +0.34   0.0089 (n=11) vs 0.0160 (n=3)
+   4    25      0.0162             0.47          1.00   1.00   {'HBM': 19, 'HBM,VMEM': 1, 'VMEM': 5}  | -0.28   0.0108 (n=2) vs 0.0016 (n=1)
+   8    27      0.0188             0.72          1.00   1.00   {'HBM': 24, 'HBM,VMEM': 2, 'VMEM': 1}  | -0.37   nan (n=0) vs 0.0188 (n=24)
+
+== alexnet-tiny-32k
+  lb  nMAC  ns/(img*elem*operand)  HBM-input-share  out-pad  in-pad  out-space   | within-config corr(cost, HBM share)  cost: HBM-share<10% vs >50%
+   1    29      0.0136             0.47          1.00   1.00   {'HBM': 15, 'VMEM': 13, 'HBM,VMEM': 1}  | +0.36   0.0108 (n=4) vs 0.0168 (n=3)
+   2    25      0.0176             0.65          1.00   1.00   {'HBM': 23, 'HBM,VMEM': 1, 'VMEM': 1}  | -0.25   nan (n=0) vs 0.0176 (n=16)
+   4    25      0.0194             0.79          1.00   1.00   {'HBM': 23, 'HBM,VMEM': 2}  | -0.40   nan (n=0) vs 0.0194 (n=25)
+   8    28      0.0203             0.85          1.00   1.00   {'HBM': 26, 'HBM,VMEM': 2}  | -0.05   nan (n=0) vs 0.0203 (n=28)
+
+Regression over 978 wide-MAC kernel instances (24 configs); y = log(ns per image*element*operand). Effects shown as multiplicative factors [95% bootstrap CI].
+ batch only:
+  R2=0.257  2x batch: x1.20 [1.16,1.23]  ring16k: x1.28 [1.19,1.39]  ring32k: x1.57 [1.45,1.71]  lenet: x1.30 [1.22,1.40]
+ placement only:
+  R2=0.451  all-inputs-HBM: x0.65 [0.48,0.95]  output-HBM: x2.53 [2.04,2.96]  ring16k: x1.15 [1.05,1.26]  ring32k: x1.10 [0.99,1.21]  lenet: x1.20 [1.11,1.30]
+ both:
+  R2=0.461  all-inputs-HBM: x0.50 [0.34,0.79]  output-HBM: x2.41 [1.97,2.82]  2x batch: x1.09 [1.03,1.14]  ring16k: x1.23 [1.11,1.37]  ring32k: x1.29 [1.09,1.51]  lenet: x1.28 [1.16,1.41]
+
+Kernels fully on-chip (inputs <5% HBM, output in VMEM): median cost by images/chip and model
+  alexnet-tiny-16k   lb1  n= 25  0.0070
+  alexnet-tiny-16k   lb2  n= 10  0.0089
+  alexnet-tiny-16k   lb4  n=  1  0.0081
+  alexnet-tiny-32k   lb1  n=  1  0.0080
+  alexnet-tiny-8k    lb1  n= 27  0.0070
+  alexnet-tiny-8k    lb2  n= 27  0.0071
+  alexnet-tiny-8k    lb4  n= 12  0.0089
+  alexnet-tiny-8k    lb8  n=  1  0.0081
+  lenet-16k          lb1  n=  2  0.0059
+  lenet-16k          lb2  n=  1  0.0014
+  lenet-32k          lb1  n=  1  0.0087
+  lenet-8k           lb1  n=  3  0.0033
+  lenet-8k           lb2  n= 21  0.0084
+  lenet-8k           lb4  n=  1  0.0014
+
+Within-config natural experiment: same batch, ring, compile; wide-MAC kernels split by output placement
+  config                 lb  n(out VMEM) cost   n(out HBM) cost   ratio HBM/VMEM | operands VMEM-out vs HBM-out  | input HBM share
+  alexnet-tiny-16k        4      5  0.0170      19  0.0162    0.95x |   44 vs   71 | 0.19 vs 0.47
+  alexnet-tiny-32k        1     13  0.0115      15  0.0136    1.18x |   43 vs   70 | 0.12 vs 0.47
+  lenet-16k               2     23  0.0168      31  0.0164    0.98x |   77 vs  135 | 0.31 vs 0.58
+  lenet-8k                4     23  0.0148      31  0.0164    1.10x |   77 vs  135 | 0.14 vs 0.49
+
+Is it batch, or kernel size? log(cost) regressions over the 978 wide-MAC kernels (factor per doubling):
+ kernel input working set only:
+  R2=0.231 2x working set: 1.24x [1.20,1.27]
+ working set + batch + ring:
+  R2=0.238 2x working set: 1.16x [1.09,1.24]  2x batch: 1.07x [1.02,1.13]  2x ring: 1.08x [1.00,1.17]
+ batch + ring + net (no size):
+  R2=0.257 2x batch: 1.20x [1.16,1.23]  2x ring: 1.25x [1.21,1.30]  lenet: 1.30x [1.21,1.41]
+
+ median cost by kernel input working set (MiB), separated by what made it big:
+
+Config-level: median wide-MAC kernel input working set vs median cost (sorted by working set)
+  model              lb   working-set MiB  input-HBM-share  cost
+  alexnet-tiny-8k     1          36         0.00       0.0070
+  alexnet-tiny-8k     2          54         0.00       0.0071
+  alexnet-tiny-16k    1          72         0.00       0.0075
+  lenet-8k            1          72         0.09       0.0078
+  alexnet-tiny-8k     4          90         0.06       0.0095
+  lenet-8k            2         108         0.19       0.0104
+  alexnet-tiny-16k    2         108         0.20       0.0112
+  alexnet-tiny-32k    1         144         0.47       0.0136
+  lenet-16k           1         144         0.38       0.0116
+  alexnet-tiny-8k     8         162         0.41       0.0160
+  alexnet-tiny-16k    4         180         0.47       0.0162
+  lenet-8k            4         180         0.49       0.0164
+  alexnet-tiny-32k    2         216         0.65       0.0176
+  lenet-16k           2         216         0.58       0.0164
+  lenet-32k           1         288         0.73       0.0173
+  alexnet-tiny-16k    8         324         0.72       0.0188
+  lenet-8k            8         324         0.70       0.0188
+  alexnet-tiny-32k    4         360         0.79       0.0194
+  lenet-16k           4         360         0.73       0.0189
+  lenet-32k           2         432         0.82       0.0197
+  alexnet-tiny-32k    8         648         0.85       0.0203
+  lenet-16k           8         648         0.86       0.0203
+  lenet-32k           4         720         0.87       0.0203
+  lenet-32k           8        1296         0.93       0.0210
+  single predictor log2 working set  : R2=0.85
+  single predictor log2 batch        : R2=0.41
+  single predictor input HBM share   : R2=0.93
+  working set + batch: R2=0.85; per 2x working set 1.29x, per 2x batch (given size) 1.03x

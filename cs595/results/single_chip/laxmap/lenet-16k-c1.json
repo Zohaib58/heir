@@ -1,0 +1,83 @@
+{
+  "implementation": "heir-prepared",
+  "model": "lenet-16k",
+  "chips": 1,
+  "within_chip": "sequential-calls",
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/singlechip-trace-20261124/heir/programs/lenet-n16384_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.5134560271690134e-12
+  },
+  "setup_s": 229.7936694569944,
+  "single_device_prepare_s": 1479.609007453997,
+  "multichip_compile_s": 0.0,
+  "timings": {
+    "server": {
+      "median_s": 0.707579825000721,
+      "min_s": 0.707383494998794,
+      "max_s": 0.7075896940077655,
+      "samples_s": [
+        0.7075816950091394,
+        0.7075896940077655,
+        0.707383494998794,
+        0.7074222740047844,
+        0.707579825000721
+      ],
+      "images_per_s": 11.306144857920232,
+      "ms_per_image": 88.44747812509013
+    },
+    "execute": {
+      "median_s": 0.7077366140001686,
+      "min_s": 0.7076627049973467,
+      "max_s": 0.7078104540123604,
+      "samples_s": [
+        0.7078104540123604,
+        0.7077026250044582,
+        0.7077366140001686,
+        0.7076627049973467,
+        0.7077780450053979
+      ],
+      "images_per_s": 11.303640142034666,
+      "ms_per_image": 88.46707675002108
+    },
+    "end_to_end": {
+      "median_s": 2.6296522299962817,
+      "min_s": 2.613443770009326,
+      "max_s": 3.975876860000426,
+      "samples_s": [
+        2.623995020010625,
+        2.613443770009326,
+        3.975876860000426,
+        2.6315350700024283,
+        2.6296522299962817
+      ],
+      "images_per_s": 3.0422273746864663,
+      "ms_per_image": 328.7065287495352
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/c1-laxmap-20261125/c1-xprof/lenet-16k-c1/server",
+      "events": 1000021,
+      "bytes": 383176735,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/c1-laxmap-20261125/c1-xprof/lenet-16k-c1/end-to-end",
+      "events": 550781,
+      "bytes": 322737929,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

@@ -1,0 +1,112 @@
+
+#################### alex ####################
+
+=== vmap: step 346.60 ms; kernels 33880; fusions 7851
+ L1: MAC fusions  17 (terms 272, widest 16 terms/103 ops) | MAC time   86.89 meas + 27.58 rec | assigned in HBM  4.41 GiB / VMEM  1.51 (74.5%) | XProf HBM  3.96 GiB ->   45.5 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 17:   306.0 MiB, space {('HBM',): 17}, to {'other': 170, 'after_mac:util': 17}, life ms median 81.92, copied out 0
+ L2: MAC fusions  11 (terms 128, widest 12 terms/70 ops) | MAC time   28.73 meas +  4.55 rec | assigned in HBM  1.53 GiB / VMEM  0.91 (62.7%) | XProf HBM  1.51 GiB ->   52.6 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 11:   322.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 10}, to {'mac': 10, 'other': 140, 'after_mac:util': 10}, life ms median 33.67, copied out 1
+ L3: MAC fusions   8 (terms 64, widest 8 terms/50 ops) | MAC time   10.74 meas +  1.10 rec | assigned in HBM  0.34 GiB / VMEM  0.59 (36.8%) | XProf HBM  0.35 GiB ->   32.3 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 8:   160.0 MiB, space {('HBM', 'VMEM'): 1, ('VMEM',): 7}, to {'other': 75, 'mac': 6, 'after_mac:util': 7}, life ms median 14.03, copied out 8
+ L4: MAC fusions   4 (terms 16, widest 4 terms/30 ops) | MAC time    0.95 meas +  0.00 rec | assigned in HBM  0.02 GiB / VMEM  0.16 (10.1%) | XProf HBM  0.02 GiB ->   18.5 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 4:    48.0 MiB, space {('VMEM',): 4}, to {'other': 24, 'after_mac:util': 4, 'mac': 2}, life ms median 2.87, copied out 4
+  prefetch total 5.67 GiB in 5643 copies; reloads {'buffers': 2298, 'copies': 5643, 'buffers_copied_more_than_once': 651, 'extra_copies': 3345}
+
+=== cap16: step 336.36 ms; kernels 34014; fusions 7853
+ L1: MAC fusions  17 (terms 256, widest 16 terms/71 ops) | MAC time   85.54 meas + 18.85 rec | assigned in HBM  3.89 GiB / VMEM  1.45 (72.8%) | XProf HBM  3.70 GiB ->   43.3 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 17:   306.0 MiB, space {('HBM',): 17}, to {'other': 160, 'after_mac:util': 16, 'mac': 1}, life ms median 74.96, copied out 0
+ L2: MAC fusions  11 (terms 128, widest 12 terms/70 ops) | MAC time   31.02 meas +  2.28 rec | assigned in HBM  1.53 GiB / VMEM  0.91 (62.7%) | XProf HBM  1.75 GiB ->   56.6 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 11:   322.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 10}, to {'mac': 10, 'other': 140, 'after_mac:util': 10}, life ms median 32.53, copied out 1
+ L3: MAC fusions   8 (terms 64, widest 8 terms/50 ops) | MAC time   10.75 meas +  1.10 rec | assigned in HBM  0.34 GiB / VMEM  0.59 (36.8%) | XProf HBM  0.35 GiB ->   32.3 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 8:   160.0 MiB, space {('HBM', 'VMEM'): 1, ('VMEM',): 7}, to {'other': 75, 'mac': 6, 'after_mac:util': 7}, life ms median 14.03, copied out 8
+ L4: MAC fusions   4 (terms 16, widest 4 terms/30 ops) | MAC time    0.95 meas +  0.00 rec | assigned in HBM  0.02 GiB / VMEM  0.16 (10.1%) | XProf HBM  0.02 GiB ->   18.5 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 4:    48.0 MiB, space {('VMEM',): 4}, to {'other': 24, 'after_mac:util': 4, 'mac': 2}, life ms median 2.86, copied out 4
+  prefetch total 5.69 GiB in 5661 copies; reloads {'buffers': 2294, 'copies': 5661, 'buffers_copied_more_than_once': 651, 'extra_copies': 3367}
+
+=== cap8: step 323.06 ms; kernels 34054; fusions 7880
+ L1: MAC fusions  33 (terms 256, widest 8 terms/40 ops) | MAC time   80.38 meas + 14.78 rec | assigned in HBM  3.28 GiB / VMEM  1.93 (63.0%) | XProf HBM  3.54 GiB ->   44.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   3:   0.74 meas +  0.00 rec, XProf HBM  0.69 GiB | MAC outputs 33:   594.0 MiB, space {('HBM',): 33}, to {'mac': 1, 'other': 15, 'mac_combine': 29}, life ms median 11.83, copied out 0
+ L2: MAC fusions  12 (terms 128, widest 12 terms/70 ops) | MAC time   29.14 meas +  2.49 rec | assigned in HBM  1.48 GiB / VMEM  0.96 (60.5%) | XProf HBM  1.60 GiB ->   54.8 GiB/s | DMA-stall median  0.0%
+      combine kernels   1:   0.04 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 12:   336.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 10, ('VMEM',): 1}, to {'other': 112, 'mac': 10, 'after_mac:util': 10, 'mac_combine': 1}, life ms median 34.38, copied out 1
+ L3: MAC fusions   9 (terms 64, widest 8 terms/50 ops) | MAC time    9.30 meas +  0.52 rec | assigned in HBM  0.31 GiB / VMEM  0.63 (33.1%) | XProf HBM  0.37 GiB ->   40.2 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 9:   170.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 6, ('VMEM',): 2}, to {'other': 72, 'after_mac:util': 8, 'mac': 7}, life ms median 12.93, copied out 2
+ L4: MAC fusions   4 (terms 16, widest 4 terms/30 ops) | MAC time    0.96 meas +  0.00 rec | assigned in HBM  0.02 GiB / VMEM  0.16 (10.1%) | XProf HBM  0.02 GiB ->   18.3 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 4:    48.0 MiB, space {('VMEM',): 4}, to {'other': 22, 'after_mac:util': 4, 'mac': 2, 'after_mac:herot': 1}, life ms median 2.52, copied out 4
+  prefetch total 5.40 GiB in 5506 copies; reloads {'buffers': 2299, 'copies': 5506, 'buffers_copied_more_than_once': 622, 'extra_copies': 3207}
+
+  ** cap16 - vmap by stage x family (ms/step; |Δ|>=0.25):
+    stage 1 mac                  meas   -1.35 rec   -8.73 =  -10.08 | kernels    +0 | XProf HBM  -0.26 GiB
+    total -10.25 (meas +0.15, rec -10.41); step diff -10.24
+    prefetch Δ GiB (stage, source): [((1, 'out:modular_other'), 0.018, 1), ((0, 'out:rotation_keyswitch'), 0.011, -1), ((0, 'out:ntt'), -0.006, -3), ((0, 'out:modular_other'), -0.004, 21), ((0, 'plaintext_split'), -0.002, -2), ((0, 'out:other'), -0.002, 1), ((0, 'param_other'), 0.0, 1), ((2, 'out:rotation_keyswitch'), 0.0, 0)]
+
+  ** cap8 - vmap by stage x family (ms/step; |Δ|>=0.25):
+    stage 1 mac                  meas   -6.51 rec  -12.80 =  -19.31 | kernels   +16 | XProf HBM  -0.42 GiB
+    stage 3 mac                  meas   -1.45 rec   -0.58 =   -2.03 | kernels    +1 | XProf HBM  +0.03 GiB
+    stage 2 mac                  meas   +0.40 rec   -2.06 =   -1.66 | kernels    +1 | XProf HBM  +0.08 GiB
+    stage 1 modular_other        meas   +3.15 rec   -1.55 =   +1.60 | kernels   +12 | XProf HBM  +0.40 GiB
+    stage 1 rotation_keyswitch   meas   -1.16 rec   -0.07 =   -1.22 | kernels    -8 | XProf HBM  -0.65 GiB
+    stage 1 mac_combine          meas   +0.74 rec   +0.00 =   +0.74 | kernels    +3 | XProf HBM  +0.69 GiB
+    stage 1 ntt                  meas   -0.71 rec   +0.06 =   -0.65 | kernels   +17 | XProf HBM  -1.61 GiB
+    stage 0 rotation_keyswitch   meas   -0.34 rec   +0.00 =   -0.34 | kernels    +0 | XProf HBM  -0.00 GiB
+    stage 1 after_mac            meas   -0.26 rec   +0.00 =   -0.26 | kernels   -17 | XProf HBM  -0.25 GiB
+    total -23.56 (meas -7.43, rec -16.13); step diff -23.54
+    prefetch Δ GiB (stage, source): [((1, 'out:rotation_keyswitch'), -0.137, -12), ((0, 'out:other'), -0.095, -67), ((1, 'out:mac_combine'), 0.088, 5), ((1, 'out:modular_other'), 0.078, 27), ((3, 'mac_output'), -0.059, -6), ((0, 'out:rotation_keyswitch'), 0.057, 15), ((2, 'out:modular_other'), -0.044, -6), ((3, 'out:other'), -0.04, -10)]
+
+#################### lenet ####################
+
+=== vmap: step 385.60 ms; kernels 37855; fusions 12736
+ L1: MAC fusions  34 (terms 1024, widest 32 terms/140 ops) | MAC time  179.55 meas + 14.55 rec | assigned in HBM  7.38 GiB / VMEM  3.04 (70.8%) | XProf HBM  7.14 GiB ->   39.8 GiB/s | DMA-stall median  0.0%
+      combine kernels   1:   0.05 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 34:   324.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 32, ('VMEM',): 1}, to {'other': 213, 'after_mac:herot': 1, 'after_mac:util': 33, 'mac': 1, 'mac_combine': 1}, life ms median 128.73, copied out 2
+ L2: MAC fusions  23 (terms 512, widest 23 terms/125 ops) | MAC time   57.02 meas +  4.41 rec | assigned in HBM  2.46 GiB / VMEM  1.96 (55.7%) | XProf HBM  2.67 GiB ->   46.9 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 23:   322.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 22}, to {'other': 122, 'after_mac:util': 23, 'mac': 22}, life ms median 45.57, copied out 1
+ L3: MAC fusions   6 (terms 32, widest 6 terms/40 ops) | MAC time    0.54 meas +  1.13 rec | assigned in HBM  0.04 GiB / VMEM  0.23 (13.5%) | XProf HBM  0.00 GiB ->    0.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 6:    60.0 MiB, space {('VMEM',): 6}, to {'other': 38, 'mac': 4, 'after_mac:util': 6, 'after_mac:herot': 1}, life ms median 3.87, copied out 6
+ L4: MAC fusions   4 (terms 16, widest 4 terms/30 ops) | MAC time    0.47 meas +  0.00 rec | assigned in HBM  0.00 GiB / VMEM  0.09 ( 0.0%) | XProf HBM  0.00 GiB ->    0.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   1:   0.01 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 4:    24.0 MiB, space {('VMEM',): 4}, to {'after_mac:herot': 6, 'after_mac:util': 4, 'mac': 3, 'mac_combine': 1, 'after_mac:he_ops': 1}, life ms median 1.18, copied out 3
+  prefetch total 8.00 GiB in 7360 copies; reloads {'buffers': 3937, 'copies': 7360, 'buffers_copied_more_than_once': 765, 'extra_copies': 3423}
+
+=== cap16: step 390.85 ms; kernels 37625; fusions 12785
+ L1: MAC fusions  66 (terms 1024, widest 16 terms/72 ops) | MAC time  179.93 meas + 18.07 rec | assigned in HBM  6.99 GiB / VMEM  3.28 (68.1%) | XProf HBM  7.02 GiB ->   39.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   8:   0.86 meas +  0.00 rec, XProf HBM  0.82 GiB | MAC outputs 66:   603.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 65}, to {'mac_combine': 63, 'other': 36, 'after_mac:herot': 1, 'after_mac:util': 1, 'mac': 1}, life ms median 12.52, copied out 1
+ L2: MAC fusions  24 (terms 512, widest 23 terms/125 ops) | MAC time   60.93 meas +  0.00 rec | assigned in HBM  2.41 GiB / VMEM  2.00 (54.7%) | XProf HBM  2.63 GiB ->   43.1 GiB/s | DMA-stall median  0.0%
+      combine kernels   1:   0.02 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 24:   329.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 22, ('VMEM',): 1}, to {'other': 96, 'after_mac:util': 22, 'mac': 22, 'mac_combine': 1}, life ms median 44.94, copied out 1
+ L3: MAC fusions   6 (terms 32, widest 6 terms/40 ops) | MAC time    0.54 meas +  1.13 rec | assigned in HBM  0.04 GiB / VMEM  0.23 (13.5%) | XProf HBM  0.00 GiB ->    0.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 6:    60.0 MiB, space {('VMEM',): 6}, to {'other': 38, 'mac': 4, 'after_mac:util': 6, 'after_mac:herot': 1}, life ms median 3.87, copied out 6
+ L4: MAC fusions   4 (terms 16, widest 4 terms/30 ops) | MAC time    0.46 meas +  0.00 rec | assigned in HBM  0.00 GiB / VMEM  0.09 ( 0.0%) | XProf HBM  0.00 GiB ->    0.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   1:   0.01 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 4:    24.0 MiB, space {('VMEM',): 4}, to {'after_mac:herot': 6, 'after_mac:util': 4, 'mac': 3, 'mac_combine': 1, 'after_mac:he_ops': 1}, life ms median 1.19, copied out 3
+  prefetch total 7.68 GiB in 7332 copies; reloads {'buffers': 3807, 'copies': 7332, 'buffers_copied_more_than_once': 767, 'extra_copies': 3525}
+
+=== cap8: step 393.63 ms; kernels 38797; fusions 12885
+ L1: MAC fusions 130 (terms 1024, widest 8 terms/40 ops) | MAC time  198.80 meas +  6.48 rec | assigned in HBM  6.65 GiB / VMEM  3.56 (65.1%) | XProf HBM  7.73 GiB ->   38.9 GiB/s | DMA-stall median  0.0%
+      combine kernels  16:   1.95 meas +  0.36 rec, XProf HBM  1.11 GiB | MAC outputs 130:  1179.0 MiB, space {('HBM', 'VMEM'): 1, ('HBM',): 128, ('VMEM',): 1}, to {'other': 108, 'after_mac:herot': 1, 'after_mac:util': 1, 'mac_combine': 104, 'mac': 1}, life ms median 4.85, copied out 1
+ L2: MAC fusions  46 (terms 512, widest 12 terms/65 ops) | MAC time   53.05 meas +  1.15 rec | assigned in HBM  1.98 GiB / VMEM  2.35 (45.8%) | XProf HBM  2.26 GiB ->   42.6 GiB/s | DMA-stall median  0.0%
+      combine kernels   6:   0.48 meas +  0.00 rec, XProf HBM  0.38 GiB | MAC outputs 46:   483.0 MiB, space {('HBM', 'VMEM'): 3, ('HBM',): 40, ('VMEM',): 3}, to {'other': 48, 'mac': 43, 'mac_combine': 40, 'after_mac:util': 1}, life ms median 5.59, copied out 4
+ L3: MAC fusions   6 (terms 32, widest 6 terms/40 ops) | MAC time    1.58 meas +  0.00 rec | assigned in HBM  0.04 GiB / VMEM  0.22 (14.9%) | XProf HBM  0.04 GiB ->   24.7 GiB/s | DMA-stall median  0.0%
+      combine kernels   0:   0.00 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 6:    60.0 MiB, space {('VMEM',): 6}, to {'other': 38, 'mac': 4, 'after_mac:util': 6, 'after_mac:herot': 1}, life ms median 4.22, copied out 6
+ L4: MAC fusions   4 (terms 16, widest 4 terms/30 ops) | MAC time    0.45 meas +  0.00 rec | assigned in HBM  0.00 GiB / VMEM  0.09 ( 0.0%) | XProf HBM  0.00 GiB ->    0.0 GiB/s | DMA-stall median  0.0%
+      combine kernels   1:   0.01 meas +  0.00 rec, XProf HBM  0.00 GiB | MAC outputs 4:    24.0 MiB, space {('VMEM',): 4}, to {'after_mac:herot': 6, 'after_mac:util': 4, 'mac': 3, 'after_mac:he_ops': 1, 'mac_combine': 1}, life ms median 1.32, copied out 4
+  prefetch total 8.27 GiB in 7536 copies; reloads {'buffers': 3852, 'copies': 7536, 'buffers_copied_more_than_once': 783, 'extra_copies': 3684}
+
+  ** cap16 - vmap by stage x family (ms/step; |Δ|>=0.25):
+    stage 1 mac                  meas   +0.38 rec   +3.52 =   +3.91 | kernels   +32 | XProf HBM  -0.12 GiB
+    stage 1 modular_other        meas   +3.29 rec   -1.73 =   +1.56 | kernels    +4 | XProf HBM  -0.00 GiB
+    stage 1 mac_combine          meas   +0.81 rec   +0.00 =   +0.81 | kernels    +7 | XProf HBM  +0.82 GiB
+    stage 1 ntt                  meas   -0.55 rec   +0.00 =   -0.55 | kernels   +34 | XProf HBM  -1.60 GiB
+    stage 2 mac                  meas   +3.92 rec   -4.41 =   -0.50 | kernels    +1 | XProf HBM  -0.05 GiB
+    stage 2 modular_other        meas   -0.38 rec   -0.08 =   -0.47 | kernels   -10 | XProf HBM  -0.07 GiB
+    stage 2 rotation_keyswitch   meas   +0.47 rec   -0.02 =   +0.45 | kernels   +10 | XProf HBM  +0.05 GiB
+    stage 1 after_mac            meas   -0.29 rec   +0.00 =   -0.29 | kernels   -32 | XProf HBM  -0.25 GiB
+    total +5.26 (meas +8.01, rec -2.75); step diff +5.25
+    prefetch Δ GiB (stage, source): [((1, 'out:rotation_keyswitch'), -0.261, -48), ((2, 'out:rotation_keyswitch'), 0.089, 26), ((2, 'out:mac'), -0.075, -11), ((2, 'out:modular_other'), -0.072, -21), ((1, 'out:mac_combine'), 0.035, 4), ((0, 'plaintext_param'), -0.031, -59), ((1, 'out:other'), 0.025, 7), ((1, 'out:modular_other'), -0.011, -41)]
+
+  ** cap8 - vmap by stage x family (ms/step; |Δ|>=0.25):
+    stage 1 mac                  meas  +19.25 rec   -8.07 =  +11.17 | kernels   +96 | XProf HBM  +0.59 GiB
+    stage 2 mac                  meas   -3.97 rec   -3.26 =   -7.23 | kernels   +23 | XProf HBM  -0.41 GiB
+    stage 1 mac_combine          meas   +1.90 rec   +0.36 =   +2.26 | kernels   +15 | XProf HBM  +1.11 GiB
+    stage 1 modular_other        meas   +1.64 rec   -0.82 =   +0.83 | kernels    +8 | XProf HBM  -0.02 GiB
+    stage 2 mac_combine          meas   +0.48 rec   +0.00 =   +0.48 | kernels    +6 | XProf HBM  +0.38 GiB
+    stage 1 ntt                  meas   +0.36 rec   +0.00 =   +0.36 | kernels   +32 | XProf HBM  -0.28 GiB
+    stage 1 after_mac            meas   -0.29 rec   +0.00 =   -0.29 | kernels   -32 | XProf HBM  -0.25 GiB
+    stage 1 other                meas   +0.26 rec   +0.00 =   +0.26 | kernels  +226 | XProf HBM  +0.48 GiB
+    total +8.02 (meas +20.81, rec -12.79); step diff +8.04
+    prefetch Δ GiB (stage, source): [((2, 'out:rotation_keyswitch'), 0.196, 53), ((2, 'out:modular_other'), -0.146, -33), ((1, 'out:other'), 0.145, 37), ((2, 'out:mac'), 0.068, 10), ((0, 'out:other'), 0.05, 54), ((1, 'out:ntt'), -0.042, -35), ((2, 'out:ntt'), -0.031, -12), ((1, 'out:modular_other'), 0.027, -27)]

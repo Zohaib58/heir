@@ -1,0 +1,88 @@
+{
+  "model": "alexnet-tiny-32k",
+  "n_ciphertexts": 2,
+  "jax": "0.6.2",
+  "device": "TPU_0(process=0,(0,0,0,0))",
+  "same_outside_region": {
+    "original": true,
+    "cap16": true,
+    "cap8": true
+  },
+  "variants": {
+    "original": {
+      "program": "~/mac-exp-20261126/programs/alexnet-tiny-n32768_vmap.py",
+      "prepare_s": 618.8504123679995,
+      "sha256": [
+        "77feb7303c71c8a4f66793983ee61074f8a0bcbee4234ca6e02d7aee6672ae37",
+        "c1368f0952b50b24e61b7c328db2a54ace77880180406e20bb20dac67d4e771d"
+      ],
+      "shape": [
+        1,
+        2,
+        128,
+        256,
+        4
+      ],
+      "dtype": "uint32",
+      "logits_vs_expected": [
+        {
+          "passed": true,
+          "max_error": 1.1141056965868756e-09
+        },
+        {
+          "passed": true,
+          "max_error": 1.11403331004567e-09
+        }
+      ]
+    },
+    "cap16": {
+      "program": "~/mac-exp-20261126/programs/alexnet-tiny-n32768_cap16.py",
+      "prepare_s": 602.1706535659978,
+      "sha256": [
+        "77feb7303c71c8a4f66793983ee61074f8a0bcbee4234ca6e02d7aee6672ae37",
+        "c1368f0952b50b24e61b7c328db2a54ace77880180406e20bb20dac67d4e771d"
+      ],
+      "shape": [
+        1,
+        2,
+        128,
+        256,
+        4
+      ],
+      "dtype": "uint32",
+      "bitwise_equal_to_original": [
+        true,
+        true
+      ],
+      "n_differing_words": [
+        0,
+        0
+      ]
+    },
+    "cap8": {
+      "program": "~/mac-exp-20261126/programs/alexnet-tiny-n32768_cap8.py",
+      "prepare_s": 586.1149143209987,
+      "sha256": [
+        "77feb7303c71c8a4f66793983ee61074f8a0bcbee4234ca6e02d7aee6672ae37",
+        "c1368f0952b50b24e61b7c328db2a54ace77880180406e20bb20dac67d4e771d"
+      ],
+      "shape": [
+        1,
+        2,
+        128,
+        256,
+        4
+      ],
+      "dtype": "uint32",
+      "bitwise_equal_to_original": [
+        true,
+        true
+      ],
+      "n_differing_words": [
+        0,
+        0
+      ]
+    }
+  },
+  "status": "PASS"
+}

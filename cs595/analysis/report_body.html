@@ -1,0 +1,158 @@
+<h1>MAC fusion restriction across models, ring degrees and batch sizes</h1>
+<p>HEIR Prepared programs on CROSS/JAX, TPU v6e, one chip, vmap path at local batch 1 and 8, default VMEM. Run on 2026-12-03 (tpu-vm-B; JAX 0.6.2, libtpu 0.0.17). 36 configurations, plus a second independent compile of every Original and an in-process bit-identity check per model&ndash;ring.</p>
+<p><span class="tag m">measured</span> wall clock or recorded trace events &nbsp; <span class="tag c">compiler</span> read from the compiled HLO (structure, memory-space assignment, prefetch copies) or from XProf's per-op accounting &nbsp; <span class="tag h">hypothesis</span> not established by these data</p>
+
+<div class="box"><b>Bottom line.</b> Fusion restriction is correctness-preserving (bit-identical everywhere) and helps in 19 of 24 cap configurations, but it is not a generalizable optimization in the sense of having a predictable effect.
+<ul>
+<li><span class="tag m">measured</span> The one component that is consistent is removing XLA's recomputation of a multi-use MAC root. AlexNet-Tiny Cap16 does only that: no tree is split, and the 16 recomputed products disappear. It is 1.8&ndash;3.2% faster in all six AlexNet configurations.</li>
+<li><span class="tag m">measured</span> Splitting MAC trees further varies in sign and size:
+  <ul>
+  <li>Cap8 relative to Cap16 ranges from &minus;4.3% to +5.9%.</li>
+  <li>It isn't monotone in ring degree or batch size.</li>
+  <li>The same split helps layer 1 and hurts layer 2 at one ring degree, and does the reverse at another, with identical HEIR structure.</li>
+  </ul></li>
+<li><span class="tag c">compiler</span> Logical HBM assignment fell in every one of the 24 cap configurations, yet 4 got slower. Neither assigned bytes nor XProf HBM bytes predicts the gain. The outcome is set by XLA's fusion, memory-space and prefetch decisions, which HEIR doesn't control.</li>
+</ul></div>
+
+<h2>1. Experimental setup and consistency</h2>
+<ul>
+<li><b>Variants:</b> generated with the unchanged <code>patch_program.py</code>: Original = <code>--vmap</code>; Cap16/Cap8 = <code>--vmap --cap S</code>. Barrier counts are identical at every ring degree: AlexNet 18 / 56, LeNet 89 / 179. All 18 program files hash-identical on the VM and locally.</li>
+<li><b>Harness and flags:</b> unchanged <code>benchmark_data_parallel.py</code> with <code>--chip-counts 1 --warmups 1 --repeats 5 --xprof-server-steps 3 --xprof-end-to-end-steps 1</code>. Environment is the same as the Nov 26 / Dec 3 runs: <code>TPU_VISIBLE_CHIPS</code> = one chip, no libtpu or XLA flags, default VMEM. Eight single-chip processes ran concurrently, as in the earlier runs.</li>
+<li><b>Timing scope:</b> compilation and offline preparation are excluded. <i>Server</i> = median of 5 warm calls with ciphertexts already on chip. <i>Device</i> = mean XLA module time over the profiled steps after the first.</li>
+<li><b>Reused runs:</b> AlexNet-Tiny 16K batch 8 (all variants, Nov 26) and LeNet 8K (all, Nov 27 / Dec 3). Same program bytes, pins and flags. Their new or earlier second compiles reproduce the device time to &le;0.02%.</li>
+<li><b>Compile vs. execution variation:</b> <span class="tag m">measured</span>
+  <ul>
+  <li>Two independent compiles of every Original give the same kernel count and device time within 0.03%, so compilation is effectively deterministic.</li>
+  <li>Repeated executions of one compiled program vary by &le;0.1% (server min&ndash;max).</li>
+  <li>The untraced Nov 26 runs of AlexNet 16K and LeNet 8K agree with today's server times within 0.9%.</li>
+  <li>Any difference above about 0.3% is therefore a real effect of the variant.</li>
+  </ul></li>
+<li><b>Correctness:</b> <span class="tag m">measured</span>
+  <ul>
+  <li>All 48 runs PASS. Each batched output is bit-identical to the same program's single-device plan, and decrypted logits are within tolerance.</li>
+  <li>Keys come from <code>os.urandom</code>, so separate runs can't be compared bit for bit. A separate in-process check (<code>xcheck.py</code>) therefore compiles Original, Cap16 and Cap8 against one key set and the same two ciphertexts per model&ndash;ring.</li>
+  <li>Cap16 and Cap8 are bit-identical to the Original in all 6 model&ndash;rings, with 0 differing words.</li>
+  </ul></li>
+<li><b>Security:</b> every program uses log2 QP = 665 (18 Q + 4 P towers, dnum 5).
+  <ul>
+  <li>Under HE-Standard 128-bit limits (218 / 438 / 881 bits), 8K and 16K are <b>not</b> 128-bit secure and 32K is.</li>
+  <li>8K and 16K stand in for performance at smaller ciphertexts with the same circuit.</li>
+  </ul></li>
+<li><b>What the ring sweep changes:</b> <span class="tag c">compiler</span> HEIR structure is identical across ring degrees: the same products (AlexNet 464, LeNet 1584), tree widths, multi-use roots (4 / 3), ciphertext sharing (up to 16 / 32 trees) and RNS levels per layer (max, max&minus;2, max&minus;4, max&minus;6). Ring degree only scales array size. At a fixed ring the two models share levels and parameters and differ only in circuit (tree widths, product count, sharing).</li>
+</ul>
+
+<h2>2. Performance comparison</h2>
+<h3>Change vs. Original (device time; server time underneath)</h3>
+{{HEAT}}
+<h3>All configurations</h3>
+{{PERF}}
+
+<h2>3. Did restriction change the compiled structure as intended?</h2>
+<p><span class="tag c">compiler</span> A MAC is any ENTRY fusion that consumes outputs of the plaintext-split fusion. Its width is the number of distinct prepared plaintexts it reads. This definition survives splitting; the old &ge;40-operand rule would miss most Cap8 fusions. Every MAC maps to exactly one HEIR layer (0 violations in all 48 runs).</p>
+<ul>
+<li><b>Cap8 does not mean &le;8 products.</b> HEIR's trees are balanced and the patcher materializes a sum once it reaches S leaves.
+  <ul>
+  <li>AlexNet 12-product trees (6+6) are materialized only at the root and stay 12 wide.</li>
+  <li>LeNet 23-product trees become 11 + 12.</li>
+  <li>The largest Cap8 MAC is 12 products in every configuration. Cap16 leaves LeNet's 23-product trees at 23.</li>
+  </ul></li>
+<li><b>Recomputation:</b> XLA recomputes exactly 16 products (the AlexNet layer-1 giant-step-0 tree, whose root has two consumers) in all six AlexNet Originals, at every ring and both batch sizes. LeNet has 3 multi-use roots but no recomputation anywhere. Both caps remove the AlexNet duplicate.</li>
+<li><b>XLA also splits trees on its own, depending on batch.</b> The LeNet Original fuses a 32-product layer-1 tree as 31+1 at batch 1, with 40 combine kernels at 8K and 16K and 20 at 32K. At batch 8 it fuses it whole, with 0&ndash;2 combine kernels.</li>
+</ul>
+{{HLO}}
+
+<h2>4. Memory placement and time</h2>
+<p><i>Assigned</i> bytes are logical operand sizes by the memory space XLA gave each operand in the compiled HLO. They are not traffic. <i>XProf HBM</i> is XProf's hlo_stats accounting (HBM bandwidth &times; self time) for recorded ops only; it is not a hardware counter. Batch-1 traces drop no events, so all batch-1 kernel times are measured. At batch 8, 1.5&ndash;11% of step time is recovered from idle gaps (an estimate); step totals are always measured.</p>
+{{MEM}}
+<h3>Per-layer change vs. Original</h3>
+{{LAYER}}
+
+<h2>5. Systematic comparisons</h2>
+<h3>A. Ring degree (same model and batch)</h3>
+<ul>
+<li><span class="tag m">measured</span> Larger ciphertexts don't consistently make restriction more beneficial:
+  <ul>
+  <li>AlexNet Cap8 at batch 1: +1.0%, &minus;1.8%, &minus;7.1% for 8K / 16K / 32K (monotone).</li>
+  <li>AlexNet Cap8 at batch 8: &minus;4.5%, &minus;6.8%, &minus;3.4% (not monotone).</li>
+  <li>LeNet Cap8 at batch 8: +2.1%, &minus;3.9%, &minus;0.8%.</li>
+  <li>LeNet Cap16 at batch 1: &minus;15.0%, &minus;5.7%, &minus;2.0% (benefit shrinks as the ring grows).</li>
+  </ul></li>
+<li><span class="tag c">compiler</span> With identical HEIR structure, the layer that gains flips with ring degree:
+  <ul>
+  <li>LeNet batch-8 Cap8, layer 1 / layer 2: +11.2 / &minus;7.2 ms at 8K; &minus;26.9 / &minus;12.0 ms at 16K; &minus;60.6 / +36.1 ms at 32K.</li>
+  <li>The 32K layer-2 slowdown is fully measured (no recovered time). In that layer, assigned ciphertext bytes in HBM fell while assigned plaintext bytes in HBM rose (0.93 &rarr; 1.29 GiB), and XProf HBM was flat.</li>
+  </ul></li>
+</ul>
+<h3>B. Model architecture (same ring and batch)</h3>
+<ul>
+<li><span class="tag m">measured</span> AlexNet-Tiny benefits in 11 of 12 cap configurations; the exception is 8K batch-1 Cap8 at +1.0%. LeNet benefits in 8 of 12: it is slower at 8K batch 8 (both caps) and 32K batch-8 Cap16, and flat at 16K batch-1 Cap8.</li>
+<li>The original observation (AlexNet 16K batch 8 &minus;6.8%, LeNet 8K batch 8 +2.1%) is real but specific to those configurations. At matched ring and batch:
+  <ul>
+  <li>LeNet sometimes gains much more, e.g. 8K batch-1 Cap16: LeNet &minus;15.0% vs AlexNet &minus;1.8%.</li>
+  <li>At 16K batch 8 both gain under Cap8 (AlexNet &minus;6.8%, LeNet &minus;3.9%).</li>
+  </ul></li>
+<li><span class="tag c">compiler</span> At a matched ring, RNS levels, moduli and key-switching parameters are identical across the two models. What differs is the circuit:
+  <ul>
+  <li>widest trees: LeNet 32 and 23 products, AlexNet 16 and 12;</li>
+  <li>total products: 1584 vs 464;</li>
+  <li>ciphertext sharing: up to 32 vs 16 trees;</li>
+  <li>whether XLA recomputes a root (AlexNet only).</li>
+  </ul></li>
+<li><span class="tag h">hypothesis</span> AlexNet's more reliable benefit comes mostly from the de-duplication component, which LeNet lacks. LeNet's response is mostly the split component, which is erratic.</li>
+</ul>
+<h3>C. Batch size</h3>
+<ul>
+<li><span class="tag m">measured</span> No consistent direction:
+  <ul>
+  <li>Batch 8 is the better case for AlexNet 8K and 16K Cap8 and for LeNet 16K Cap8.</li>
+  <li>Batch 1 is the better case for AlexNet 32K Cap8, LeNet 8K (both caps), LeNet 16K Cap16 and LeNet 32K.</li>
+  </ul></li>
+<li><span class="tag c">compiler</span> Batch changes XLA's baseline itself. At batch 1, MAC inputs are mostly VMEM-resident at 8K/16K (HBM share 2&ndash;35%), and the LeNet Original's 31+1 split creates 40 combine kernels. At batch 8 the HBM share is 38&ndash;91%. So the same barrier acts on different baselines.</li>
+</ul>
+<h3>D. Ciphertext reuse, partial sums, recomputation</h3>
+<ul>
+<li><b>Recomputation</b> <span class="tag m">measured</span>: AlexNet Cap16 is exactly the de-duplication experiment: the 16-product root is materialized, nothing else is split, and recomputed products drop from 16 to 0. It gives &minus;1.8% to &minus;3.2% in all six configurations. This is the only component with a stable sign.</li>
+<li><b>Cross-tree sharing</b> <span class="tag c">compiler</span>: the earlier hypothesis was that LeNet's heavy sharing (31 ciphertexts each used by 32 trees) makes splitting harmful. It is not sufficient. Sharing is identical at 8K, 16K and 32K, but LeNet batch-8 Cap8 is +2.1% at 8K, &minus;3.9% at 16K and &minus;0.8% at 32K.
+  <ul>
+  <li>The compiled reuse differs. Layer-1 ciphertext operand reads per distinct buffer fall from about 16&ndash;19 to 10.7 at 8K but to 4.9&ndash;5.3 at 16K/32K.</li>
+  <li>How XLA re-groups shared operands after a split is decided per compile, not by HEIR's sharing structure.</li>
+  </ul></li>
+<li><b>Partial sums</b> <span class="tag c">compiler</span>: caps add 0&ndash;3 partial-sum buffers (&le;56 MiB) but up to 25 combine kernels. Combine and other non-MAC kernels cost 0 to +10.9 ms at batch 8 (LeNet 32K Cap8: +10.9 ms combine), partly offsetting MAC savings.</li>
+</ul>
+<h3>E. Memory placement vs. performance</h3>
+<ul>
+<li><span class="tag c">compiler</span> Assigned MAC-input HBM share fell in all 24 cap configurations (&minus;0.9 to &minus;34.7 points). Performance:
+  <ul>
+  <li>4 configurations got slower: AlexNet 8K batch-1 Cap8, LeNet 8K batch-8 Cap16 and Cap8, LeNet 32K batch-8 Cap16.</li>
+  <li>The size of the drop doesn't track the gain. LeNet 16K batch-1 Cap8 lost 16 points and 1.1 GiB of XProf HBM for &minus;0.06%. LeNet 32K batch-8 Cap8 lost 3.6 GiB XProf HBM for &minus;0.8%.</li>
+  </ul></li>
+<li>Per layer, across the 32 layer changes larger than 0.5 ms:
+  <ul>
+  <li>Assigned-HBM change has the same sign as the time change in 28 of 31 cases; XProf HBM in 25 of 32 (both Pearson 0.68).</li>
+  <li>Exceptions: LeNet 32K batch-8 Cap8 layer 2 (+36 ms with less HBM by both measures), LeNet 8K batch-8 layer 1 (+3.9 / +11.2 ms with less assigned HBM), and five AlexNet cases faster despite more XProf HBM.</li>
+  </ul></li>
+<li><span class="tag h">hypothesis</span> Where they diverge, time follows which operands XLA keeps in VMEM and how often it re-prefetches them. In the LeNet 32K layer-2 case plaintexts moved out of VMEM, and in LeNet 8K re-prefetch copies rose by 261. Neither total bytes nor the HBM share captures this.</li>
+</ul>
+
+<h2>6. Interpretation</h2>
+<ol>
+<li><b>An FHE-aware, generalizable piece exists, and it is narrow.</b> <span class="tag m">measured</span> Materializing a MAC root that has several consumers prevents XLA from recomputing an expensive emulated-u64 modular MAC, and it helps everywhere it applies. HEIR can identify these roots exactly (3&ndash;4 per network) before lowering. This is a small, safe rule: materialize multi-use roots.</li>
+<li><b>Width restriction itself is a lever on XLA's heuristics, not an FHE optimization.</b> Splitting changes fusion boundaries, and XLA then re-decides memory-space assignment, operand grouping and prefetching. The sign of the result depends on ring degree, batch size and layer in ways HEIR's IR doesn't predict: identical HEIR structure gave opposite outcomes across rings.</li>
+<li><b>Implication for where to optimize.</b> <span class="tag h">hypothesis</span> A dependable gain from controlling MAC granularity would need a backend MAC primitive that owns its working set (chunked accumulation with explicit VMEM residency and lazy reduction) rather than barriers that hint to XLA. That would be a CROSS-level kernel driven by HEIR's structural information, consistent with the earlier layer analysis.</li>
+</ol>
+
+<h2>7. Failures and inconsistencies</h2>
+<ul>
+<li>The first AlexNet 8K bit-identity check failed when building the second plan in one process. CROSS keeps parameters for only 4 RNS levels (<code>CROSS_LEVEL_PARAMS_MAX</code> = 4), and <code>_prepare_plaintext_payload</code> checks that cache without rebuilding an evicted level. The check-only process now sets the limit to 64. The cached values are deterministic, so no outputs change, and the timing runs don't use this setting. All six checks were then re-run and pass.</li>
+<li>Compile times come from 8 concurrent compiles on one host and are indicative only. Cap variants compile LeNet 4&ndash;23% faster than the Original.</li>
+<li>End-to-end time (encrypt, execute, decrypt on host) is dominated by host work and is in the CSV only. It isn't used for conclusions.</li>
+<li>The Nov 26 untraced AlexNet 16K batch-8 runs were overwritten by the traced runs in the same output directory, so the second sample for that configuration is the new compile 2.</li>
+<li>Device time comes from 2 profiled steps (after dropping the first), server time from 5 timed calls. Both are tight (&le;0.1%).</li>
+</ul>
+
+<h2>8. Artifacts</h2>
+<ul>
+<li>Traces + compiled HLO (<code>&lt;run&gt;.hlo.pb.gz</code>) for the 37 new runs: <a href="{{DRIVE_matrix}}">Drive: mac-exp-20261126/fusion-matrix-20261203</a>, one folder per run (<code>&lt;model&gt;-&lt;variant&gt;-gb&lt;batch&gt;[-r2]</code>). The <code>results/</code> subfolder holds matrix.csv/json, per-run benchmark JSON and logs, cross-variant checks, and compiled HLO for the reused runs.</li>
+<li>Reused traces: <a href="{{DRIVE_alex16k_gb8}}">AlexNet 16K batch 8 and LeNet 8K Original (xprof/)</a>, <a href="{{DRIVE_lenet8k}}">LeNet 8K caps and second compile (xprof-lenet-cap-20261203/)</a>.</li>
+<li>Local: <code>benchmark-results/multichip-20261124/analysis/experiments/matrix/</code> (matrix.csv, matrix.json, results/, kernels/, hlo/, hlo_stats/, xcheck/, scripts).</li>
+</ul>

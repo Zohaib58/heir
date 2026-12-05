@@ -1,0 +1,85 @@
+{
+  "implementation": "heir-prepared",
+  "model": "alexnet-tiny-8k",
+  "chips": 4,
+  "global_batch": 8,
+  "local_batch": 2,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-laxmap-20261124/heir/programs/alexnet-tiny-n8192_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.114158099113638e-09
+  },
+  "setup_s": 54.08866183900136,
+  "single_device_prepare_s": 523.9573387439996,
+  "multichip_compile_s": 1822.0058926380007,
+  "timings": {
+    "server": {
+      "median_s": 0.04115060899857781,
+      "min_s": 0.041118338998785475,
+      "max_s": 0.0412423289999424,
+      "samples_s": [
+        0.0412423289999424,
+        0.041215860001102556,
+        0.04115060899857781,
+        0.04114102899984573,
+        0.041118338998785475
+      ],
+      "images_per_s": 194.40781545362998,
+      "ms_per_image": 5.143826124822226
+    },
+    "execute": {
+      "median_s": 0.047018709003168624,
+      "min_s": 0.04691611899761483,
+      "max_s": 0.047097778999159345,
+      "samples_s": [
+        0.047097778999159345,
+        0.04697431900058291,
+        0.04691611899761483,
+        0.04707616900122957,
+        0.047018709003168624
+      ],
+      "images_per_s": 170.14503736078493,
+      "ms_per_image": 5.877338625396078
+    },
+    "end_to_end": {
+      "median_s": 1.0242155590021866,
+      "min_s": 1.0223951490006584,
+      "max_s": 1.0253649090009276,
+      "samples_s": [
+        1.0253649090009276,
+        1.0225803400026052,
+        1.0223951490006584,
+        1.0244487800009665,
+        1.0242155590021866
+      ],
+      "images_per_s": 7.8108557614510135,
+      "ms_per_image": 128.02694487527333
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-laxmap-20261124/laxmap-xprof/alexnet-tiny-8k-c4/server",
+      "events": 636136,
+      "bytes": 337778765,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-laxmap-20261124/laxmap-xprof/alexnet-tiny-8k-c4/end-to-end",
+      "events": 270879,
+      "bytes": 305299008,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

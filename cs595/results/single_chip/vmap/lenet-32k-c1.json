@@ -1,0 +1,82 @@
+{
+  "implementation": "heir-prepared",
+  "model": "lenet-32k",
+  "chips": 1,
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-20261124/heir/programs/lenet-n32768_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 3.154809746774845e-12
+  },
+  "setup_s": 457.58755286499945,
+  "single_device_prepare_s": 1479.7960251440018,
+  "multichip_compile_s": 1376.7564338059965,
+  "timings": {
+    "server": {
+      "median_s": 1.8686943020002218,
+      "min_s": 1.8683700619949377,
+      "max_s": 1.8692537430033553,
+      "samples_s": [
+        1.868496552000579,
+        1.8692537430033553,
+        1.8683700619949377,
+        1.868788981999387,
+        1.8686943020002218
+      ],
+      "images_per_s": 4.281064051748284,
+      "ms_per_image": 233.58678775002772
+    },
+    "execute": {
+      "median_s": 1.8698677619977389,
+      "min_s": 1.869451611994009,
+      "max_s": 1.8704663819953566,
+      "samples_s": [
+        1.8701300529937726,
+        1.8698677619977389,
+        1.869451611994009,
+        1.8704663819953566,
+        1.8696303030010313
+      ],
+      "images_per_s": 4.278377413947668,
+      "ms_per_image": 233.73347024971736
+    },
+    "end_to_end": {
+      "median_s": 6.057326178000949,
+      "min_s": 6.043123577997903,
+      "max_s": 8.825972020997142,
+      "samples_s": [
+        6.043123577997903,
+        6.057326178000949,
+        8.825972020997142,
+        6.052573408000171,
+        6.079031557004782
+      ],
+      "images_per_s": 1.3207147452376713,
+      "ms_per_image": 757.1657722501186
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/c1-xprof/lenet-32k-c1/server",
+      "events": 380753,
+      "bytes": 372112705,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/c1-xprof/lenet-32k-c1/end-to-end",
+      "events": 194198,
+      "bytes": 350301209,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

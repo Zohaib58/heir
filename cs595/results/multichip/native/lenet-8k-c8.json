@@ -1,0 +1,89 @@
+{
+  "implementation": "native-cross-v3",
+  "model": "lenet-8k",
+  "chips": 8,
+  "global_batch": 8,
+  "local_batch": 1,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))",
+    "TPU_4(process=0,(0,2,0,0))",
+    "TPU_5(process=0,(1,2,0,0))",
+    "TPU_6(process=0,(0,3,0,0))",
+    "TPU_7(process=0,(1,3,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "cross_revision": "3ca05001b899f3e9a99f81a5ff179da522c3cd11",
+  "input_sha256": "a466e262ac0a327d5881cd4c940e7cc489d1a312a4a1ab1622dcb4cdd8f73b71",
+  "status": "PASS",
+  "correctness": {
+    "payload_equal": true,
+    "logits_ok": 8,
+    "max_abs_error": 2.263078613395919e-12
+  },
+  "build_plan_s": 0.027808089973405004,
+  "materialize_compile_s": 338.2126272919704,
+  "timings": {
+    "server": {
+      "median_s": 0.05984107998665422,
+      "min_s": 0.05970428901491687,
+      "max_s": 0.05998860899126157,
+      "samples_s": [
+        0.05997729900991544,
+        0.05998860899126157,
+        0.05984107998665422,
+        0.05977381899720058,
+        0.05970428901491687
+      ],
+      "images_per_s": 133.68742679417153,
+      "ms_per_image": 7.480134998331778
+    },
+    "execute": {
+      "median_s": 0.0659207989810966,
+      "min_s": 0.06472768902312964,
+      "max_s": 0.06660290900617838,
+      "samples_s": [
+        0.0659207989810966,
+        0.06593274901388213,
+        0.06559659901540726,
+        0.06472768902312964,
+        0.06660290900617838
+      ],
+      "images_per_s": 121.35775238849995,
+      "ms_per_image": 8.240099872637074
+    },
+    "end_to_end": {
+      "median_s": 1.0733246830059215,
+      "min_s": 1.0710715639870614,
+      "max_s": 1.0780173140228726,
+      "samples_s": [
+        1.0748816539999098,
+        1.0717068939702585,
+        1.0780173140228726,
+        1.0733246830059215,
+        1.0710715639870614
+      ],
+      "images_per_s": 7.45347621895309,
+      "ms_per_image": 134.1655853757402
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/native-xprof/lenet-8k-c8/server",
+      "events": 1000151,
+      "bytes": 168454929,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/native-xprof/lenet-8k-c8/end-to-end",
+      "events": 825907,
+      "bytes": 128903704,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

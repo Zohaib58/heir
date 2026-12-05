@@ -1,0 +1,89 @@
+{
+  "implementation": "heir-prepared",
+  "model": "lenet-32k",
+  "chips": 8,
+  "global_batch": 8,
+  "local_batch": 1,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))",
+    "TPU_4(process=0,(0,2,0,0))",
+    "TPU_5(process=0,(1,2,0,0))",
+    "TPU_6(process=0,(0,3,0,0))",
+    "TPU_7(process=0,(1,3,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-20261124/heir/programs/lenet-n32768_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 2.3021584638627246e-12
+  },
+  "setup_s": 463.23245711799245,
+  "single_device_prepare_s": 1477.237294305989,
+  "multichip_compile_s": 1588.5027300789952,
+  "timings": {
+    "server": {
+      "median_s": 0.21666640404146165,
+      "min_s": 0.21659064397681504,
+      "max_s": 0.21674463397357613,
+      "samples_s": [
+        0.21663355402415618,
+        0.21674463397357613,
+        0.21672376501373947,
+        0.21666640404146165,
+        0.21659064397681504
+      ],
+      "images_per_s": 36.9231216781957,
+      "ms_per_image": 27.083300505182706
+    },
+    "execute": {
+      "median_s": 0.22598442301386967,
+      "min_s": 0.22562414297135547,
+      "max_s": 0.2299428129917942,
+      "samples_s": [
+        0.225884863990359,
+        0.22562414297135547,
+        0.22655621398007497,
+        0.22598442301386967,
+        0.2299428129917942
+      ],
+      "images_per_s": 35.40067006967557,
+      "ms_per_image": 28.24805287673371
+    },
+    "end_to_end": {
+      "median_s": 4.574891085037962,
+      "min_s": 4.552086026989855,
+      "max_s": 9.54527041100664,
+      "samples_s": [
+        4.552086026989855,
+        9.54527041100664,
+        4.574891085037962,
+        4.582253565022256,
+        4.569466846005525
+      ],
+      "images_per_s": 1.7486755097107667,
+      "ms_per_image": 571.8613856297452
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/heir-xprof/lenet-32k-c8/server",
+      "events": 1000135,
+      "bytes": 500980297,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/heir-xprof/lenet-32k-c8/end-to-end",
+      "events": 631759,
+      "bytes": 466354067,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

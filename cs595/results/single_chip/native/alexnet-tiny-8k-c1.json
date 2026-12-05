@@ -1,0 +1,82 @@
+{
+  "implementation": "native-cross-v3",
+  "model": "alexnet-tiny-8k",
+  "chips": 1,
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "cross_revision": "3ca05001b899f3e9a99f81a5ff179da522c3cd11",
+  "input_sha256": "f58fc2ae24fc28e12ebcfe1afd561b186fb77e6b4166890fceac8050f0d03097",
+  "status": "PASS",
+  "correctness": {
+    "payload_equal": true,
+    "logits_ok": 8,
+    "max_abs_error": 1.114317971229184e-09
+  },
+  "build_plan_s": 0.05422739899950102,
+  "materialize_compile_s": 314.2636738070287,
+  "timings": {
+    "server": {
+      "median_s": 0.23990659601986408,
+      "min_s": 0.2398909360053949,
+      "max_s": 0.2399239859660156,
+      "samples_s": [
+        0.23990190704353154,
+        0.2398909360053949,
+        0.2399239859660156,
+        0.2399131470010616,
+        0.23990659601986408
+      ],
+      "images_per_s": 33.34631115910463,
+      "ms_per_image": 29.98832450248301
+    },
+    "execute": {
+      "median_s": 0.24355719704180956,
+      "min_s": 0.24350420600967482,
+      "max_s": 0.24433121603215113,
+      "samples_s": [
+        0.24433121603215113,
+        0.24355817603645846,
+        0.24355719704180956,
+        0.24354581604711711,
+        0.24350420600967482
+      ],
+      "images_per_s": 32.846493953642856,
+      "ms_per_image": 30.444649630226195
+    },
+    "end_to_end": {
+      "median_s": 1.225377700990066,
+      "min_s": 1.2240404619951732,
+      "max_s": 1.426219929009676,
+      "samples_s": [
+        1.225377700990066,
+        1.2240404619951732,
+        1.426219929009676,
+        1.2255143309594132,
+        1.2245148320216686
+      ],
+      "images_per_s": 6.528599299249739,
+      "ms_per_image": 153.17221262375824
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-20261124/c1-xprof/alexnet-tiny-8k-c1/server",
+      "events": 245151,
+      "bytes": 58730688,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-20261124/c1-xprof/alexnet-tiny-8k-c1/end-to-end",
+      "events": 106641,
+      "bytes": 44229200,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

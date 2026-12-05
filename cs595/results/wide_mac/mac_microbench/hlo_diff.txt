@@ -1,0 +1,4 @@
+default-k64-fused-b1.hlo.txt copy-start=89 slice-start=0 fusions=33
+default-k64-fused-b8.hlo.txt copy-start=58 slice-start=27 fusions=33
+vmem32768-k64-fused-b1.hlo.txt copy-start=0 slice-start=0 fusions=33
+vmem32768-k64-fused-b8.hlo.txt copy-start=0 slice-start=0 fusions=33

@@ -1,0 +1,89 @@
+{
+  "implementation": "heir-prepared",
+  "model": "alexnet-tiny-8k",
+  "chips": 8,
+  "global_batch": 8,
+  "local_batch": 1,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))",
+    "TPU_1(process=0,(1,0,0,0))",
+    "TPU_2(process=0,(0,1,0,0))",
+    "TPU_3(process=0,(1,1,0,0))",
+    "TPU_4(process=0,(0,2,0,0))",
+    "TPU_5(process=0,(1,2,0,0))",
+    "TPU_6(process=0,(0,3,0,0))",
+    "TPU_7(process=0,(1,3,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/multichip-laxmap-20261124/heir/programs/alexnet-tiny-n8192_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.114158099113638e-09
+  },
+  "setup_s": 54.08866183900136,
+  "single_device_prepare_s": 523.9573387439996,
+  "multichip_compile_s": 652.0403674429981,
+  "timings": {
+    "server": {
+      "median_s": 0.020755728997755796,
+      "min_s": 0.020692689999123104,
+      "max_s": 0.020785728996997932,
+      "samples_s": [
+        0.020771800001966767,
+        0.020755728997755796,
+        0.020692689999123104,
+        0.0207325099981972,
+        0.020785728996997932
+      ],
+      "images_per_s": 385.4357512985931,
+      "ms_per_image": 2.5944661247194745
+    },
+    "execute": {
+      "median_s": 0.028447240001696628,
+      "min_s": 0.02510283900119248,
+      "max_s": 0.029986739002197282,
+      "samples_s": [
+        0.02510283900119248,
+        0.028447240001696628,
+        0.028282518997002626,
+        0.029986739002197282,
+        0.029951180000352906
+      ],
+      "images_per_s": 281.22236109804925,
+      "ms_per_image": 3.5559050002120784
+    },
+    "end_to_end": {
+      "median_s": 1.02363449999757,
+      "min_s": 1.022669120997307,
+      "max_s": 1.0291236699995352,
+      "samples_s": [
+        1.022874320999108,
+        1.02363449999757,
+        1.022669120997307,
+        1.0291236699995352,
+        1.0241378609971434
+      ],
+      "images_per_s": 7.815289539400041,
+      "ms_per_image": 127.95431249969624
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/multichip-laxmap-20261124/laxmap-xprof/alexnet-tiny-8k-c8/server",
+      "events": 643480,
+      "bytes": 266148562,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/multichip-laxmap-20261124/laxmap-xprof/alexnet-tiny-8k-c8/end-to-end",
+      "events": 273943,
+      "bytes": 233933246,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

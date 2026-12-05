@@ -1,0 +1,83 @@
+{
+  "implementation": "heir-prepared",
+  "model": "alexnet-tiny-16k",
+  "chips": 1,
+  "within_chip": "sequential-calls",
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/singlechip-trace-20261124/heir/programs/alexnet-tiny-n16384_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.1141731981467728e-09
+  },
+  "setup_s": 95.6781571169995,
+  "single_device_prepare_s": 553.9118466720101,
+  "multichip_compile_s": 0.0,
+  "timings": {
+    "server": {
+      "median_s": 0.2939308280037949,
+      "min_s": 0.29388216701045167,
+      "max_s": 0.2939406079967739,
+      "samples_s": [
+        0.2938982180057792,
+        0.29388216701045167,
+        0.29393527800857555,
+        0.2939406079967739,
+        0.2939308280037949
+      ],
+      "images_per_s": 27.21728800728828,
+      "ms_per_image": 36.74135350047436
+    },
+    "execute": {
+      "median_s": 0.2940900479879929,
+      "min_s": 0.29407415799505543,
+      "max_s": 0.2941103880002629,
+      "samples_s": [
+        0.2940900479879929,
+        0.29407415799505543,
+        0.2941103880002629,
+        0.29410901699156966,
+        0.29408200799662154
+      ],
+      "images_per_s": 27.202552601598487,
+      "ms_per_image": 36.76125599849911
+    },
+    "end_to_end": {
+      "median_s": 2.2564972929976648,
+      "min_s": 2.2254699129989604,
+      "max_s": 2.9743412770039868,
+      "samples_s": [
+        2.9743412770039868,
+        2.2564972929976648,
+        2.2254699129989604,
+        2.2272007319988916,
+        2.881594877995667
+      ],
+      "images_per_s": 3.5453177917941687,
+      "ms_per_image": 282.0621616247081
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/c1-laxmap-20261125/c1-xprof/alexnet-tiny-16k-c1/server",
+      "events": 813586,
+      "bytes": 226552442,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/c1-laxmap-20261125/c1-xprof/alexnet-tiny-16k-c1/end-to-end",
+      "events": 347919,
+      "bytes": 180079159,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

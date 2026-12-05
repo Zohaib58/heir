@@ -1,0 +1,200 @@
+[
+  {
+    "label": "vmem8192",
+    "model": "lenet-8k",
+    "B": 1,
+    "terms": 64,
+    "variant": "fused",
+    "median_ms": 1.684918999671936,
+    "ms_per_image": 1.684918999671936,
+    "min_ms": 1.6772689996287227,
+    "compile_s": 11.696977548010182,
+    "n_fusions": 34,
+    "n_wide_fusions": 2,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 1472396,
+    "wide_iterations": 576,
+    "wide_scoped_vmem": 2457600,
+    "wide_out_windows": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      106,
+      104
+    ],
+    "top_fusion_operands": [
+      106,
+      104,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625",
+      "headd.py:69"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=8192",
+    "wide_in_hbm_MiB": 146.2510986328125,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 1.1443382077049489
+  },
+  {
+    "label": "vmem8192",
+    "model": "lenet-8k",
+    "B": 8,
+    "terms": 64,
+    "variant": "fused",
+    "median_ms": 11.513036006363109,
+    "ms_per_image": 1.4391295007953886,
+    "min_ms": 11.485315975733101,
+    "compile_s": 13.509952405001968,
+    "n_fusions": 34,
+    "n_wide_fusions": 2,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 11758028,
+    "wide_iterations": 4608,
+    "wide_scoped_vmem": 2457600,
+    "wide_out_windows": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      106,
+      104
+    ],
+    "top_fusion_operands": [
+      106,
+      104,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625",
+      "headd.py:69"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=8192",
+    "wide_in_hbm_MiB": 666.0010986328125,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 0.9791638535274034
+  },
+  {
+    "label": "vmem8192",
+    "model": "lenet-8k",
+    "B": 1,
+    "terms": 4,
+    "variant": "fused",
+    "median_ms": 0.1628600002732128,
+    "ms_per_image": 0.1628600002732128,
+    "min_ms": 0.15842998982407153,
+    "compile_s": 0.38392172000021674,
+    "n_fusions": 3,
+    "n_wide_fusions": 1,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 49178,
+    "wide_iterations": 18,
+    "wide_scoped_vmem": 3563520,
+    "wide_out_windows": [
+      [
+        1,
+        1,
+        2,
+        1,
+        8,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      20
+    ],
+    "top_fusion_operands": [
+      20,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=8192",
+    "wide_in_hbm_MiB": 9.00054931640625,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 3.3116434233440315
+  },
+  {
+    "label": "vmem8192",
+    "model": "lenet-8k",
+    "B": 8,
+    "terms": 4,
+    "variant": "fused",
+    "median_ms": 0.3273399779573083,
+    "ms_per_image": 0.04091749724466354,
+    "min_ms": 0.3233299939893186,
+    "compile_s": 2.041751478012884,
+    "n_fusions": 3,
+    "n_wide_fusions": 1,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 352516,
+    "wide_iterations": 18,
+    "wide_scoped_vmem": 5775360,
+    "wide_out_windows": [
+      [
+        8,
+        1,
+        2,
+        1,
+        8,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      20
+    ],
+    "top_fusion_operands": [
+      20,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=8192",
+    "wide_in_hbm_MiB": 40.50054931640625,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 0.9285819025443052
+  }
+]

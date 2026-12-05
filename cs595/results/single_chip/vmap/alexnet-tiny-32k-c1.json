@@ -1,0 +1,82 @@
+{
+  "implementation": "heir-prepared",
+  "model": "alexnet-tiny-32k",
+  "chips": 1,
+  "global_batch": 8,
+  "local_batch": 8,
+  "devices": [
+    "TPU_0(process=0,(0,0,0,0))"
+  ],
+  "backend": "tpu",
+  "jax": "0.6.2",
+  "compiled_source": "~/c1-vmap-20261124/programs/alexnet-tiny-n32768_raw_compiled.py",
+  "status": "PASS",
+  "correctness": {
+    "bitwise_equal": 8,
+    "logits_ok": 8,
+    "max_abs_error": 1.1141909617151668e-09
+  },
+  "setup_s": 194.87716192299558,
+  "single_device_prepare_s": 599.9653329709981,
+  "multichip_compile_s": 655.9277370550117,
+  "timings": {
+    "server": {
+      "median_s": 0.7717723230016418,
+      "min_s": 0.7711886929901084,
+      "max_s": 0.7719732429977739,
+      "samples_s": [
+        0.7717723230016418,
+        0.7711886929901084,
+        0.7719732429977739,
+        0.7715219329984393,
+        0.7719282429898158
+      ],
+      "images_per_s": 10.365751351234945,
+      "ms_per_image": 96.47154037520522
+    },
+    "execute": {
+      "median_s": 0.7734187829919392,
+      "min_s": 0.773149293003371,
+      "max_s": 0.7739374330121791,
+      "samples_s": [
+        0.773149293003371,
+        0.7734187829919392,
+        0.773352143005468,
+        0.7736346930032596,
+        0.7739374330121791
+      ],
+      "images_per_s": 10.343684658203314,
+      "ms_per_image": 96.6773478739924
+    },
+    "end_to_end": {
+      "median_s": 4.848067526996601,
+      "min_s": 4.7966901260078885,
+      "max_s": 6.343372172996169,
+      "samples_s": [
+        6.343372172996169,
+        4.7966901260078885,
+        4.832018997010891,
+        6.211591133003822,
+        4.848067526996601
+      ],
+      "images_per_s": 1.6501420319440216,
+      "ms_per_image": 606.0084408745752
+    }
+  },
+  "xprof": {
+    "server": {
+      "path": "~/c1-vmap-20261124/c1-xprof/alexnet-tiny-32k-c1/server",
+      "events": 230071,
+      "bytes": 204449253,
+      "steps": 5
+    },
+    "end-to-end": {
+      "path": "~/c1-vmap-20261124/c1-xprof/alexnet-tiny-32k-c1/end-to-end",
+      "events": 133932,
+      "bytes": 192318140,
+      "steps": 2
+    }
+  },
+  "warmups": 1,
+  "repeats": 5
+}

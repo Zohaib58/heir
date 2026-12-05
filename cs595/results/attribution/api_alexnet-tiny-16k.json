@@ -1,0 +1,134 @@
+{
+  "/device:TPU:0|XLA Modules": {
+    "n": 111008,
+    "busy_ms": 868.50086,
+    "span_ms": 6432.367228,
+    "first": 2751821344.0,
+    "last": 9184188572.0,
+    "distinct": 21,
+    "top": [
+      [
+        "jit_convert_element_type",
+        22680
+      ],
+      [
+        "jit_multiply",
+        19019
+      ],
+      [
+        "jit_right_shift",
+        16329
+      ],
+      [
+        "jit_subtract",
+        11188
+      ],
+      [
+        "jit_add",
+        6898
+      ],
+      [
+        "jit__where",
+        5739
+      ],
+      [
+        "jit_greater_equal",
+        5523
+      ],
+      [
+        "jit_bitwise_and",
+        5443
+      ],
+      [
+        "jit_broadcast_in_dim",
+        2564
+      ],
+      [
+        "jit_reshape",
+        2310
+      ],
+      [
+        "jit_bitcast_convert_type",
+        2129
+      ],
+      [
+        "jit__einsum",
+        2129
+      ]
+    ]
+  },
+  "/device:TPU:0|XLA Ops": {
+    "n": 550058,
+    "busy_ms": 865.093701,
+    "span_ms": 6432.36722,
+    "first": 2751821351.0,
+    "last": 9184188571.0,
+    "distinct": 1234,
+    "top": null
+  },
+  "host|python": {
+    "n": 347140,
+    "top": [
+      [
+        "ParseArguments",
+        111008
+      ],
+      [
+        "PjitFunction(convert_element_type)",
+        45368
+      ],
+      [
+        "PjitFunction(multiply)",
+        38038
+      ],
+      [
+        "PjitFunction(right_shift)",
+        32658
+      ],
+      [
+        "PjitFunction(subtract)",
+        22376
+      ],
+      [
+        "DevicePut",
+        14116
+      ],
+      [
+        "PjitFunction(add)",
+        13796
+      ],
+      [
+        "PjitFunction(_where)",
+        11478
+      ],
+      [
+        "PjitFunction(greater_equal)",
+        11046
+      ],
+      [
+        "PjitFunction(bitwise_and)",
+        10886
+      ],
+      [
+        "PjitFunction(reshape)",
+        5182
+      ],
+      [
+        "PjitFunction(bitcast_convert_type)",
+        4258
+      ],
+      [
+        "PjitFunction(_einsum)",
+        4258
+      ],
+      [
+        "PjitFunction(left_shift)",
+        4258
+      ],
+      [
+        "PjitFunction(_reduce_sum)",
+        4258
+      ]
+    ]
+  }
+}

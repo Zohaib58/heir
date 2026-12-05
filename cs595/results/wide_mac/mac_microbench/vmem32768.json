@@ -1,0 +1,180 @@
+[
+  {
+    "label": "vmem32768",
+    "model": "lenet-8k",
+    "B": 1,
+    "terms": 64,
+    "variant": "fused",
+    "median_ms": 1.6108099953271449,
+    "ms_per_image": 1.6108099953271449,
+    "min_ms": 1.602520002052188,
+    "compile_s": 10.627734321024036,
+    "n_fusions": 33,
+    "n_wide_fusions": 1,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 856525,
+    "wide_iterations": 288,
+    "wide_scoped_vmem": 4767744,
+    "wide_out_windows": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      200
+    ],
+    "top_fusion_operands": [
+      200,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=32768",
+    "wide_in_hbm_MiB": 144.00054931640625,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 1.8806339515217243
+  },
+  {
+    "label": "vmem32768",
+    "model": "lenet-8k",
+    "B": 8,
+    "terms": 64,
+    "variant": "fused",
+    "median_ms": 10.9554759983439,
+    "ms_per_image": 1.3694344997929875,
+    "min_ms": 10.93099600984715,
+    "compile_s": 12.200221050006803,
+    "n_fusions": 33,
+    "n_wide_fusions": 1,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 6831949,
+    "wide_iterations": 2304,
+    "wide_scoped_vmem": 4767744,
+    "wide_out_windows": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      200
+    ],
+    "top_fusion_operands": [
+      200,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=32768",
+    "wide_in_hbm_MiB": 648.0005493164062,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 1.6035652488541556
+  },
+  {
+    "label": "vmem32768",
+    "model": "lenet-8k",
+    "B": 1,
+    "terms": 4,
+    "variant": "fused",
+    "median_ms": 0.16512000001966953,
+    "ms_per_image": 0.16512000001966953,
+    "min_ms": 0.15666999388486147,
+    "compile_s": 0.4100179889937863,
+    "n_fusions": 3,
+    "n_wide_fusions": 1,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 49178,
+    "wide_iterations": 18,
+    "wide_scoped_vmem": 3563520,
+    "wide_out_windows": [
+      [
+        1,
+        1,
+        2,
+        1,
+        8,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      20
+    ],
+    "top_fusion_operands": [
+      20,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=32768",
+    "wide_in_hbm_MiB": 9.00054931640625,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 3.3575989267491466
+  },
+  {
+    "label": "vmem32768",
+    "model": "lenet-8k",
+    "B": 8,
+    "terms": 4,
+    "variant": "fused",
+    "median_ms": 0.33340000663883984,
+    "ms_per_image": 0.04167500082985498,
+    "min_ms": 0.325189990689978,
+    "compile_s": 1.7074996950104833,
+    "n_fusions": 3,
+    "n_wide_fusions": 1,
+    "wide_in_hbm_share": 1.0,
+    "wide_est_cycles": 352516,
+    "wide_iterations": 18,
+    "wide_scoped_vmem": 17326080,
+    "wide_out_windows": [
+      [
+        8,
+        1,
+        2,
+        1,
+        8,
+        1
+      ]
+    ],
+    "wide_n_operands": [
+      20
+    ],
+    "top_fusion_operands": [
+      20,
+      2,
+      2
+    ],
+    "wide_src": [
+      "finite_field.py:625"
+    ],
+    "libtpu_init_args": "--xla_tpu_use_enhanced_launch_barrier=true --xla_tpu_override_vmem_size_kib=32768",
+    "wide_in_hbm_MiB": 40.50054931640625,
+    "wide_in_vmem_MiB": 0.0,
+    "ns_per_est_cycle": 0.9457726929808572
+  }
+]
